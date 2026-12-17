@@ -1086,14 +1086,14 @@ var require_util = __commonJS({
         }
         const port = url.port != null ? url.port : url.protocol === "https:" ? 443 : 80;
         let origin = url.origin != null ? url.origin : `${url.protocol || ""}//${url.hostname || ""}:${port}`;
-        let path3 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
+        let path4 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
         if (origin[origin.length - 1] === "/") {
           origin = origin.slice(0, origin.length - 1);
         }
-        if (path3 && path3[0] !== "/") {
-          path3 = `/${path3}`;
+        if (path4 && path4[0] !== "/") {
+          path4 = `/${path4}`;
         }
-        return new URL(`${origin}${path3}`);
+        return new URL(`${origin}${path4}`);
       }
       if (!isHttpOrHttpsPrefixed(url.origin || url.protocol)) {
         throw new InvalidArgumentError("Invalid URL protocol: the URL must start with `http:` or `https:`.");
@@ -1544,39 +1544,39 @@ var require_diagnostics = __commonJS({
       });
       diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
         const {
-          request: { method, path: path3, origin }
+          request: { method, path: path4, origin }
         } = evt;
-        debuglog("sending request to %s %s/%s", method, origin, path3);
+        debuglog("sending request to %s %s/%s", method, origin, path4);
       });
       diagnosticsChannel.channel("undici:request:headers").subscribe((evt) => {
         const {
-          request: { method, path: path3, origin },
+          request: { method, path: path4, origin },
           response: { statusCode }
         } = evt;
         debuglog(
           "received response to %s %s/%s - HTTP %d",
           method,
           origin,
-          path3,
+          path4,
           statusCode
         );
       });
       diagnosticsChannel.channel("undici:request:trailers").subscribe((evt) => {
         const {
-          request: { method, path: path3, origin }
+          request: { method, path: path4, origin }
         } = evt;
-        debuglog("trailers received from %s %s/%s", method, origin, path3);
+        debuglog("trailers received from %s %s/%s", method, origin, path4);
       });
       diagnosticsChannel.channel("undici:request:error").subscribe((evt) => {
         const {
-          request: { method, path: path3, origin },
+          request: { method, path: path4, origin },
           error: error2
         } = evt;
         debuglog(
           "request to %s %s/%s errored - %s",
           method,
           origin,
-          path3,
+          path4,
           error2.message
         );
       });
@@ -1625,9 +1625,9 @@ var require_diagnostics = __commonJS({
         });
         diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
           const {
-            request: { method, path: path3, origin }
+            request: { method, path: path4, origin }
           } = evt;
-          debuglog("sending request to %s %s/%s", method, origin, path3);
+          debuglog("sending request to %s %s/%s", method, origin, path4);
         });
       }
       diagnosticsChannel.channel("undici:websocket:open").subscribe((evt) => {
@@ -1690,7 +1690,7 @@ var require_request = __commonJS({
     var kHandler = /* @__PURE__ */ Symbol("handler");
     var Request = class {
       constructor(origin, {
-        path: path3,
+        path: path4,
         method,
         body,
         headers,
@@ -1705,11 +1705,11 @@ var require_request = __commonJS({
         expectContinue,
         servername
       }, handler) {
-        if (typeof path3 !== "string") {
+        if (typeof path4 !== "string") {
           throw new InvalidArgumentError("path must be a string");
-        } else if (path3[0] !== "/" && !(path3.startsWith("http://") || path3.startsWith("https://")) && method !== "CONNECT") {
+        } else if (path4[0] !== "/" && !(path4.startsWith("http://") || path4.startsWith("https://")) && method !== "CONNECT") {
           throw new InvalidArgumentError("path must be an absolute URL or start with a slash");
-        } else if (invalidPathRegex.test(path3)) {
+        } else if (invalidPathRegex.test(path4)) {
           throw new InvalidArgumentError("invalid request path");
         }
         if (typeof method !== "string") {
@@ -1775,7 +1775,7 @@ var require_request = __commonJS({
         this.completed = false;
         this.aborted = false;
         this.upgrade = upgrade || null;
-        this.path = query ? buildURL(path3, query) : path3;
+        this.path = query ? buildURL(path4, query) : path4;
         this.origin = origin;
         this.idempotent = idempotent == null ? method === "HEAD" || method === "GET" : idempotent;
         this.blocking = blocking == null ? false : blocking;
@@ -6468,7 +6468,7 @@ var require_client_h1 = __commonJS({
       return method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && method !== "TRACE" && method !== "CONNECT";
     }
     function writeH1(client, request) {
-      const { method, path: path3, host, upgrade, blocking, reset } = request;
+      const { method, path: path4, host, upgrade, blocking, reset } = request;
       let { body, headers, contentLength } = request;
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH" || method === "QUERY" || method === "PROPFIND" || method === "PROPPATCH";
       if (util2.isFormDataLike(body)) {
@@ -6549,7 +6549,7 @@ var require_client_h1 = __commonJS({
       if (blocking) {
         socket[kBlocking] = true;
       }
-      let header = `${method} ${path3} HTTP/1.1\r
+      let header = `${method} ${path4} HTTP/1.1\r
 `;
       if (typeof host === "string") {
         header += `host: ${host}\r
@@ -7078,7 +7078,7 @@ var require_client_h2 = __commonJS({
     }
     function writeH2(client, request) {
       const session = client[kHTTP2Session];
-      const { method, path: path3, host, upgrade, expectContinue, signal, headers: reqHeaders } = request;
+      const { method, path: path4, host, upgrade, expectContinue, signal, headers: reqHeaders } = request;
       let { body } = request;
       if (upgrade) {
         util2.errorRequest(client, request, new Error("Upgrade not supported for H2"));
@@ -7175,7 +7175,7 @@ var require_client_h2 = __commonJS({
         });
         return true;
       }
-      headers[HTTP2_HEADER_PATH] = path3;
+      headers[HTTP2_HEADER_PATH] = path4;
       headers[HTTP2_HEADER_SCHEME] = "https";
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH";
       if (body && typeof body.read === "function") {
@@ -7528,9 +7528,9 @@ var require_redirect_handler = __commonJS({
           return this.handler.onHeaders(statusCode, headers, resume, statusText);
         }
         const { origin, pathname, search } = util2.parseURL(new URL(this.location, this.opts.origin && new URL(this.opts.path, this.opts.origin)));
-        const path3 = search ? `${pathname}${search}` : pathname;
+        const path4 = search ? `${pathname}${search}` : pathname;
         this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, this.opts.origin !== origin);
-        this.opts.path = path3;
+        this.opts.path = path4;
         this.opts.origin = origin;
         this.opts.maxRedirections = 0;
         this.opts.query = null;
@@ -8769,10 +8769,10 @@ var require_proxy_agent = __commonJS({
         };
         const {
           origin,
-          path: path3 = "/",
+          path: path4 = "/",
           headers = {}
         } = opts;
-        opts.path = origin + path3;
+        opts.path = origin + path4;
         if (!("host" in headers) && !("Host" in headers)) {
           const { host } = new URL2(origin);
           headers.host = host;
@@ -8940,7 +8940,7 @@ var require_env_http_proxy_agent = __commonJS({
     var { kClose, kDestroy, kClosed, kDestroyed, kDispatch, kNoProxyAgent, kHttpProxyAgent, kHttpsProxyAgent } = require_symbols();
     var ProxyAgent2 = require_proxy_agent();
     var Agent3 = require_agent();
-    var DEFAULT_PORTS = {
+    var DEFAULT_PORTS2 = {
       "http:": 80,
       "https:": 443
     };
@@ -9000,7 +9000,7 @@ var require_env_http_proxy_agent = __commonJS({
       #getProxyAgentForUrl(url) {
         let { protocol, host: hostname, port } = url;
         hostname = hostname.replace(/:\d*$/, "").toLowerCase();
-        port = Number.parseInt(port, 10) || DEFAULT_PORTS[protocol] || 0;
+        port = Number.parseInt(port, 10) || DEFAULT_PORTS2[protocol] || 0;
         if (!this.#shouldProxy(hostname, port)) {
           return this[kNoProxyAgent];
         }
@@ -10744,20 +10744,20 @@ var require_mock_utils = __commonJS({
       }
       return true;
     }
-    function safeUrl(path3) {
-      if (typeof path3 !== "string") {
-        return path3;
+    function safeUrl(path4) {
+      if (typeof path4 !== "string") {
+        return path4;
       }
-      const pathSegments = path3.split("?");
+      const pathSegments = path4.split("?");
       if (pathSegments.length !== 2) {
-        return path3;
+        return path4;
       }
       const qp = new URLSearchParams(pathSegments.pop());
       qp.sort();
       return [...pathSegments, qp.toString()].join("?");
     }
-    function matchKey(mockDispatch2, { path: path3, method, body, headers }) {
-      const pathMatch = matchValue(mockDispatch2.path, path3);
+    function matchKey(mockDispatch2, { path: path4, method, body, headers }) {
+      const pathMatch = matchValue(mockDispatch2.path, path4);
       const methodMatch = matchValue(mockDispatch2.method, method);
       const bodyMatch = typeof mockDispatch2.body !== "undefined" ? matchValue(mockDispatch2.body, body) : true;
       const headersMatch = matchHeaders(mockDispatch2, headers);
@@ -10779,7 +10779,7 @@ var require_mock_utils = __commonJS({
     function getMockDispatch(mockDispatches, key) {
       const basePath = key.query ? buildURL(key.path, key.query) : key.path;
       const resolvedPath = typeof basePath === "string" ? safeUrl(basePath) : basePath;
-      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path3 }) => matchValue(safeUrl(path3), resolvedPath));
+      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path4 }) => matchValue(safeUrl(path4), resolvedPath));
       if (matchedMockDispatches.length === 0) {
         throw new MockNotMatchedError(`Mock dispatch not matched for path '${resolvedPath}'`);
       }
@@ -10817,9 +10817,9 @@ var require_mock_utils = __commonJS({
       }
     }
     function buildKey(opts) {
-      const { path: path3, method, body, headers, query } = opts;
+      const { path: path4, method, body, headers, query } = opts;
       return {
-        path: path3,
+        path: path4,
         method,
         body,
         headers,
@@ -11125,7 +11125,7 @@ var require_mock_interceptor = __commonJS({
 var require_mock_client = __commonJS({
   "node_modules/undici/lib/mock/mock-client.js"(exports, module) {
     "use strict";
-    var { promisify: promisify6 } = __require("node:util");
+    var { promisify: promisify7 } = __require("node:util");
     var Client = require_client();
     var { buildMockDispatch } = require_mock_utils();
     var {
@@ -11165,7 +11165,7 @@ var require_mock_client = __commonJS({
         return new MockInterceptor(opts, this[kDispatches]);
       }
       async [kClose]() {
-        await promisify6(this[kOriginalClose])();
+        await promisify7(this[kOriginalClose])();
         this[kConnected] = 0;
         this[kMockAgent][Symbols.kClients].delete(this[kOrigin]);
       }
@@ -11178,7 +11178,7 @@ var require_mock_client = __commonJS({
 var require_mock_pool = __commonJS({
   "node_modules/undici/lib/mock/mock-pool.js"(exports, module) {
     "use strict";
-    var { promisify: promisify6 } = __require("node:util");
+    var { promisify: promisify7 } = __require("node:util");
     var Pool = require_pool();
     var { buildMockDispatch } = require_mock_utils();
     var {
@@ -11218,7 +11218,7 @@ var require_mock_pool = __commonJS({
         return new MockInterceptor(opts, this[kDispatches]);
       }
       async [kClose]() {
-        await promisify6(this[kOriginalClose])();
+        await promisify7(this[kOriginalClose])();
         this[kConnected] = 0;
         this[kMockAgent][Symbols.kClients].delete(this[kOrigin]);
       }
@@ -11282,10 +11282,10 @@ var require_pending_interceptors_formatter = __commonJS({
       }
       format(pendingInterceptors) {
         const withPrettyHeaders = pendingInterceptors.map(
-          ({ method, path: path3, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
+          ({ method, path: path4, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
             Method: method,
             Origin: origin,
-            Path: path3,
+            Path: path4,
             "Status code": statusCode,
             Persistent: persist ? PERSISTENT : NOT_PERSISTENT,
             Invocations: timesInvoked,
@@ -14967,7 +14967,7 @@ var require_util4 = __commonJS({
     var { serializeAMimeType, parseMIMEType } = require_data_url();
     var { types } = __require("node:util");
     var { StringDecoder } = __require("string_decoder");
-    var { btoa: btoa2 } = __require("node:buffer");
+    var { btoa } = __require("node:buffer");
     var staticPropertyDescriptors = {
       enumerable: true,
       writable: false,
@@ -15059,9 +15059,9 @@ var require_util4 = __commonJS({
           dataURL += ";base64,";
           const decoder = new StringDecoder("latin1");
           for (const chunk of bytes) {
-            dataURL += btoa2(decoder.write(chunk));
+            dataURL += btoa(decoder.write(chunk));
           }
-          dataURL += btoa2(decoder.end());
+          dataURL += btoa(decoder.end());
           return dataURL;
         }
         case "Text": {
@@ -16164,9 +16164,9 @@ var require_util6 = __commonJS({
         }
       }
     }
-    function validateCookiePath(path3) {
-      for (let i = 0; i < path3.length; ++i) {
-        const code = path3.charCodeAt(i);
+    function validateCookiePath(path4) {
+      for (let i = 0; i < path4.length; ++i) {
+        const code = path4.charCodeAt(i);
         if (code < 32 || // exclude CTLs (0-31)
         code > 126 || // exclude DEL and non-ascii
         code === 59) {
@@ -19086,11 +19086,11 @@ var require_undici = __commonJS({
           if (typeof opts.path !== "string") {
             throw new InvalidArgumentError("invalid opts.path");
           }
-          let path3 = opts.path;
+          let path4 = opts.path;
           if (!opts.path.startsWith("/")) {
-            path3 = `/${path3}`;
+            path4 = `/${path4}`;
           }
-          url = new URL(util2.parseOrigin(url).origin + path3);
+          url = new URL(util2.parseOrigin(url).origin + path4);
         } else {
           if (!opts) {
             opts = typeof url === "object" ? url : {};
@@ -19231,9 +19231,9 @@ var require_safe_buffer = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jws/lib/data-stream.js
+// node_modules/jws/lib/data-stream.js
 var require_data_stream = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jws/lib/data-stream.js"(exports, module) {
+  "node_modules/jws/lib/data-stream.js"(exports, module) {
     var Buffer3 = require_safe_buffer().Buffer;
     var Stream = __require("stream");
     var util2 = __require("util");
@@ -19477,9 +19477,9 @@ var require_buffer_equal_constant_time = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jwa/index.js
+// node_modules/jwa/index.js
 var require_jwa = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jwa/index.js"(exports, module) {
+  "node_modules/jwa/index.js"(exports, module) {
     var Buffer3 = require_safe_buffer().Buffer;
     var crypto4 = __require("crypto");
     var formatEcdsa = require_ecdsa_sig_formatter();
@@ -19701,9 +19701,9 @@ var require_jwa = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jws/lib/tostring.js
+// node_modules/jws/lib/tostring.js
 var require_tostring = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jws/lib/tostring.js"(exports, module) {
+  "node_modules/jws/lib/tostring.js"(exports, module) {
     var Buffer3 = __require("buffer").Buffer;
     module.exports = function toString(obj) {
       if (typeof obj === "string")
@@ -19715,9 +19715,9 @@ var require_tostring = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jws/lib/sign-stream.js
+// node_modules/jws/lib/sign-stream.js
 var require_sign_stream = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jws/lib/sign-stream.js"(exports, module) {
+  "node_modules/jws/lib/sign-stream.js"(exports, module) {
     var Buffer3 = require_safe_buffer().Buffer;
     var DataStream = require_data_stream();
     var jwa = require_jwa();
@@ -19790,9 +19790,9 @@ var require_sign_stream = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jws/lib/verify-stream.js
+// node_modules/jws/lib/verify-stream.js
 var require_verify_stream = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jws/lib/verify-stream.js"(exports, module) {
+  "node_modules/jws/lib/verify-stream.js"(exports, module) {
     var Buffer3 = require_safe_buffer().Buffer;
     var DataStream = require_data_stream();
     var jwa = require_jwa();
@@ -19905,9 +19905,9 @@ var require_verify_stream = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jws/index.js
+// node_modules/jws/index.js
 var require_jws = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jws/index.js"(exports) {
+  "node_modules/jws/index.js"(exports) {
     var SignStream = require_sign_stream();
     var VerifyStream = require_verify_stream();
     var ALGORITHMS = [
@@ -19938,9 +19938,9 @@ var require_jws = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/decode.js
+// node_modules/jsonwebtoken/decode.js
 var require_decode = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/decode.js"(exports, module) {
+  "node_modules/jsonwebtoken/decode.js"(exports, module) {
     var jws = require_jws();
     module.exports = function(jwt2, options) {
       options = options || {};
@@ -19970,9 +19970,9 @@ var require_decode = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/JsonWebTokenError.js
+// node_modules/jsonwebtoken/lib/JsonWebTokenError.js
 var require_JsonWebTokenError = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/JsonWebTokenError.js"(exports, module) {
+  "node_modules/jsonwebtoken/lib/JsonWebTokenError.js"(exports, module) {
     var JsonWebTokenError = function(message, error2) {
       Error.call(this, message);
       if (Error.captureStackTrace) {
@@ -19988,9 +19988,9 @@ var require_JsonWebTokenError = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/NotBeforeError.js
+// node_modules/jsonwebtoken/lib/NotBeforeError.js
 var require_NotBeforeError = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/NotBeforeError.js"(exports, module) {
+  "node_modules/jsonwebtoken/lib/NotBeforeError.js"(exports, module) {
     var JsonWebTokenError = require_JsonWebTokenError();
     var NotBeforeError = function(message, date) {
       JsonWebTokenError.call(this, message);
@@ -20003,9 +20003,9 @@ var require_NotBeforeError = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/TokenExpiredError.js
+// node_modules/jsonwebtoken/lib/TokenExpiredError.js
 var require_TokenExpiredError = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/TokenExpiredError.js"(exports, module) {
+  "node_modules/jsonwebtoken/lib/TokenExpiredError.js"(exports, module) {
     var JsonWebTokenError = require_JsonWebTokenError();
     var TokenExpiredError = function(message, expiredAt) {
       JsonWebTokenError.call(this, message);
@@ -20018,9 +20018,9 @@ var require_TokenExpiredError = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/ms/index.js
+// node_modules/ms/index.js
 var require_ms = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/ms/index.js"(exports, module) {
+  "node_modules/ms/index.js"(exports, module) {
     var s = 1e3;
     var m = s * 60;
     var h = m * 60;
@@ -20134,9 +20134,9 @@ var require_ms = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/timespan.js
+// node_modules/jsonwebtoken/lib/timespan.js
 var require_timespan = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/timespan.js"(exports, module) {
+  "node_modules/jsonwebtoken/lib/timespan.js"(exports, module) {
     var ms = require_ms();
     module.exports = function(time, iat) {
       var timestamp = iat || Math.floor(Date.now() / 1e3);
@@ -22149,25 +22149,25 @@ var require_semver2 = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/asymmetricKeyDetailsSupported.js
+// node_modules/jsonwebtoken/lib/asymmetricKeyDetailsSupported.js
 var require_asymmetricKeyDetailsSupported = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/asymmetricKeyDetailsSupported.js"(exports, module) {
+  "node_modules/jsonwebtoken/lib/asymmetricKeyDetailsSupported.js"(exports, module) {
     var semver = require_semver2();
     module.exports = semver.satisfies(process.version, ">=15.7.0");
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/rsaPssKeyDetailsSupported.js
+// node_modules/jsonwebtoken/lib/rsaPssKeyDetailsSupported.js
 var require_rsaPssKeyDetailsSupported = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/rsaPssKeyDetailsSupported.js"(exports, module) {
+  "node_modules/jsonwebtoken/lib/rsaPssKeyDetailsSupported.js"(exports, module) {
     var semver = require_semver2();
     module.exports = semver.satisfies(process.version, ">=16.9.0");
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/validateAsymmetricKey.js
+// node_modules/jsonwebtoken/lib/validateAsymmetricKey.js
 var require_validateAsymmetricKey = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/validateAsymmetricKey.js"(exports, module) {
+  "node_modules/jsonwebtoken/lib/validateAsymmetricKey.js"(exports, module) {
     var ASYMMETRIC_KEY_DETAILS_SUPPORTED = require_asymmetricKeyDetailsSupported();
     var RSA_PSS_KEY_DETAILS_SUPPORTED = require_rsaPssKeyDetailsSupported();
     var allowedAlgorithmsForKeys = {
@@ -22218,17 +22218,17 @@ var require_validateAsymmetricKey = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/psSupported.js
+// node_modules/jsonwebtoken/lib/psSupported.js
 var require_psSupported = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/lib/psSupported.js"(exports, module) {
+  "node_modules/jsonwebtoken/lib/psSupported.js"(exports, module) {
     var semver = require_semver2();
     module.exports = semver.satisfies(process.version, "^6.12.0 || >=8.0.0");
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/verify.js
+// node_modules/jsonwebtoken/verify.js
 var require_verify = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/verify.js"(exports, module) {
+  "node_modules/jsonwebtoken/verify.js"(exports, module) {
     var JsonWebTokenError = require_JsonWebTokenError();
     var NotBeforeError = require_NotBeforeError();
     var TokenExpiredError = require_TokenExpiredError();
@@ -22863,9 +22863,9 @@ var require_lodash7 = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/sign.js
+// node_modules/jsonwebtoken/sign.js
 var require_sign = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/sign.js"(exports, module) {
+  "node_modules/jsonwebtoken/sign.js"(exports, module) {
     var timespan = require_timespan();
     var PS_SUPPORTED = require_psSupported();
     var validateAsymmetricKey = require_validateAsymmetricKey();
@@ -23088,9 +23088,9 @@ var require_sign = __commonJS({
   }
 });
 
-// node_modules/@azure/msal-node/node_modules/jsonwebtoken/index.js
+// node_modules/jsonwebtoken/index.js
 var require_jsonwebtoken = __commonJS({
-  "node_modules/@azure/msal-node/node_modules/jsonwebtoken/index.js"(exports, module) {
+  "node_modules/jsonwebtoken/index.js"(exports, module) {
     module.exports = {
       decode: require_decode(),
       verify: require_verify(),
@@ -23099,122 +23099,6 @@ var require_jsonwebtoken = __commonJS({
       NotBeforeError: require_NotBeforeError(),
       TokenExpiredError: require_TokenExpiredError()
     };
-  }
-});
-
-// node_modules/debug/node_modules/ms/index.js
-var require_ms2 = __commonJS({
-  "node_modules/debug/node_modules/ms/index.js"(exports, module) {
-    var s = 1e3;
-    var m = s * 60;
-    var h = m * 60;
-    var d = h * 24;
-    var w = d * 7;
-    var y = d * 365.25;
-    module.exports = function(val, options) {
-      options = options || {};
-      var type = typeof val;
-      if (type === "string" && val.length > 0) {
-        return parse2(val);
-      } else if (type === "number" && isFinite(val)) {
-        return options.long ? fmtLong(val) : fmtShort(val);
-      }
-      throw new Error(
-        "val is not a non-empty string or a valid number. val=" + JSON.stringify(val)
-      );
-    };
-    function parse2(str) {
-      str = String(str);
-      if (str.length > 100) {
-        return;
-      }
-      var match = /^(-?(?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i.exec(
-        str
-      );
-      if (!match) {
-        return;
-      }
-      var n = parseFloat(match[1]);
-      var type = (match[2] || "ms").toLowerCase();
-      switch (type) {
-        case "years":
-        case "year":
-        case "yrs":
-        case "yr":
-        case "y":
-          return n * y;
-        case "weeks":
-        case "week":
-        case "w":
-          return n * w;
-        case "days":
-        case "day":
-        case "d":
-          return n * d;
-        case "hours":
-        case "hour":
-        case "hrs":
-        case "hr":
-        case "h":
-          return n * h;
-        case "minutes":
-        case "minute":
-        case "mins":
-        case "min":
-        case "m":
-          return n * m;
-        case "seconds":
-        case "second":
-        case "secs":
-        case "sec":
-        case "s":
-          return n * s;
-        case "milliseconds":
-        case "millisecond":
-        case "msecs":
-        case "msec":
-        case "ms":
-          return n;
-        default:
-          return void 0;
-      }
-    }
-    function fmtShort(ms) {
-      var msAbs = Math.abs(ms);
-      if (msAbs >= d) {
-        return Math.round(ms / d) + "d";
-      }
-      if (msAbs >= h) {
-        return Math.round(ms / h) + "h";
-      }
-      if (msAbs >= m) {
-        return Math.round(ms / m) + "m";
-      }
-      if (msAbs >= s) {
-        return Math.round(ms / s) + "s";
-      }
-      return ms + "ms";
-    }
-    function fmtLong(ms) {
-      var msAbs = Math.abs(ms);
-      if (msAbs >= d) {
-        return plural(ms, msAbs, d, "day");
-      }
-      if (msAbs >= h) {
-        return plural(ms, msAbs, h, "hour");
-      }
-      if (msAbs >= m) {
-        return plural(ms, msAbs, m, "minute");
-      }
-      if (msAbs >= s) {
-        return plural(ms, msAbs, s, "second");
-      }
-      return ms + " ms";
-    }
-    function plural(ms, msAbs, n, name3) {
-      var isPlural = msAbs >= n * 1.5;
-      return Math.round(ms / n) + " " + name3 + (isPlural ? "s" : "");
-    }
   }
 });
 
@@ -23228,7 +23112,7 @@ var require_common = __commonJS({
       createDebug.disable = disable2;
       createDebug.enable = enable2;
       createDebug.enabled = enabled2;
-      createDebug.humanize = require_ms2();
+      createDebug.humanize = require_ms();
       createDebug.destroy = destroy2;
       Object.keys(env).forEach((key) => {
         createDebug[key] = env[key];
@@ -24449,14 +24333,80 @@ var init_is_wsl = __esm({
   }
 });
 
-// node_modules/wsl-utils/index.js
+// node_modules/powershell-utils/index.js
 import process6 from "node:process";
+import { Buffer as Buffer2 } from "node:buffer";
+import { promisify } from "node:util";
+import childProcess from "node:child_process";
+var execFile, powerShellPath, argumentsPrefix, encodeCommand, escapeArgument, createArguments, createExecFileOptions, executePowerShell;
+var init_powershell_utils = __esm({
+  "node_modules/powershell-utils/index.js"() {
+    execFile = promisify(childProcess.execFile);
+    powerShellPath = () => `${process6.env.SYSTEMROOT || process6.env.windir || String.raw`C:\Windows`}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
+    argumentsPrefix = [
+      "-NoProfile",
+      "-NonInteractive",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-EncodedCommand"
+    ];
+    encodeCommand = (command) => Buffer2.from(command, "utf16le").toString("base64");
+    escapeArgument = (value) => `'${String(value).replaceAll(/['‘’‚‛]/g, (match) => match + match)}'`;
+    createArguments = (command) => [...argumentsPrefix, encodeCommand(command)];
+    createExecFileOptions = (options) => ({
+      encoding: "utf8",
+      ...options,
+      shell: false
+    });
+    executePowerShell = async (command, options = {}) => {
+      const {
+        powerShellPath: psPath,
+        ...execFileOptions
+      } = options;
+      return execFile(
+        psPath ?? powerShellPath(),
+        createArguments(command),
+        createExecFileOptions(execFileOptions)
+      );
+    };
+    executePowerShell.argumentsPrefix = argumentsPrefix;
+    executePowerShell.encodeCommand = encodeCommand;
+    executePowerShell.escapeArgument = escapeArgument;
+    executePowerShell.createArguments = createArguments;
+  }
+});
+
+// node_modules/wsl-utils/utilities.js
+function parseMountPointFromConfig(content) {
+  for (const line of content.split("\n")) {
+    if (/^\s*#/.test(line)) {
+      continue;
+    }
+    const match = /^\s*root\s*=\s*(?<mountPoint>"[^"]*"|'[^']*'|[^#]*)/.exec(line);
+    if (!match) {
+      continue;
+    }
+    return match.groups.mountPoint.trim().replaceAll(/^["']|["']$/g, "");
+  }
+}
+var init_utilities = __esm({
+  "node_modules/wsl-utils/utilities.js"() {
+  }
+});
+
+// node_modules/wsl-utils/index.js
+import path2 from "node:path";
+import { promisify as promisify2 } from "node:util";
+import childProcess2 from "node:child_process";
 import fs6, { constants as fsConstants } from "node:fs/promises";
-var wslDrivesMountPoint, powerShellPathFromWsl, powerShellPath;
+var execFile2, wslDrivesMountPoint, powerShellPathFromWsl, powerShellPath2, canAccessPowerShellPromise, canAccessPowerShell, wslDefaultBrowser, isUrl, convertPath, convertWslPathToWindows;
 var init_wsl_utils = __esm({
   "node_modules/wsl-utils/index.js"() {
     init_is_wsl();
+    init_powershell_utils();
+    init_utilities();
     init_is_wsl();
+    execFile2 = promisify2(childProcess2.execFile);
     wslDrivesMountPoint = /* @__PURE__ */ (() => {
       const defaultMountPoint = "/mnt/";
       let mountPoint;
@@ -24475,11 +24425,11 @@ var init_wsl_utils = __esm({
           return defaultMountPoint;
         }
         const configContent = await fs6.readFile(configFilePath, { encoding: "utf8" });
-        const configMountPoint = /(?<!#.*)root\s*=\s*(?<mountPoint>.*)/g.exec(configContent);
-        if (!configMountPoint) {
+        const parsedMountPoint = parseMountPointFromConfig(configContent);
+        if (parsedMountPoint === void 0) {
           return defaultMountPoint;
         }
-        mountPoint = configMountPoint.groups.mountPoint.trim();
+        mountPoint = parsedMountPoint;
         mountPoint = mountPoint.endsWith("/") ? mountPoint : `${mountPoint}/`;
         return mountPoint;
       };
@@ -24488,11 +24438,43 @@ var init_wsl_utils = __esm({
       const mountPoint = await wslDrivesMountPoint();
       return `${mountPoint}c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe`;
     };
-    powerShellPath = async () => {
-      if (is_wsl_default) {
-        return powerShellPathFromWsl();
+    powerShellPath2 = is_wsl_default ? powerShellPathFromWsl : powerShellPath;
+    canAccessPowerShell = async () => {
+      canAccessPowerShellPromise ??= (async () => {
+        try {
+          const psPath = await powerShellPath2();
+          await fs6.access(psPath, fsConstants.X_OK);
+          return true;
+        } catch {
+          return false;
+        }
+      })();
+      return canAccessPowerShellPromise;
+    };
+    wslDefaultBrowser = async () => {
+      const psPath = await powerShellPath2();
+      const command = String.raw`(Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice").ProgId`;
+      const { stdout } = await executePowerShell(command, {
+        powerShellPath: psPath,
+        cwd: path2.dirname(psPath)
+      });
+      return stdout.trim();
+    };
+    isUrl = (path4) => /^[a-z]+:\/\//i.test(path4);
+    convertPath = async (flag, path4) => {
+      const wslpathArguments = path4.startsWith("-") ? [flag, "--", path4] : [flag, path4];
+      try {
+        const { stdout } = await execFile2("wslpath", wslpathArguments, { encoding: "utf8" });
+        return stdout.replace(/\r?\n$/, "") || path4;
+      } catch {
+        return path4;
       }
-      return `${process6.env.SYSTEMROOT || process6.env.windir || String.raw`C:\Windows`}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
+    };
+    convertWslPathToWindows = async (paths) => {
+      const isBatch = Array.isArray(paths);
+      const pathArray = isBatch ? paths : [paths];
+      const results = await Promise.all(pathArray.map((path4) => isUrl(path4) ? path4 : convertPath("-aw", path4)));
+      return isBatch ? results : results[0];
     };
   }
 });
@@ -24520,9 +24502,9 @@ var init_define_lazy_prop = __esm({
 });
 
 // node_modules/default-browser-id/index.js
-import { promisify } from "node:util";
+import { promisify as promisify3 } from "node:util";
 import process7 from "node:process";
-import { execFile } from "node:child_process";
+import { execFile as execFile3 } from "node:child_process";
 async function defaultBrowserId() {
   if (process7.platform !== "darwin") {
     throw new Error("macOS only");
@@ -24538,14 +24520,14 @@ async function defaultBrowserId() {
 var execFileAsync;
 var init_default_browser_id = __esm({
   "node_modules/default-browser-id/index.js"() {
-    execFileAsync = promisify(execFile);
+    execFileAsync = promisify3(execFile3);
   }
 });
 
 // node_modules/run-applescript/index.js
 import process8 from "node:process";
-import { promisify as promisify2 } from "node:util";
-import { execFile as execFile2, execFileSync } from "node:child_process";
+import { promisify as promisify4 } from "node:util";
+import { execFile as execFile4, execFileSync } from "node:child_process";
 async function runAppleScript(script, { humanReadableOutput = true, signal } = {}) {
   if (process8.platform !== "darwin") {
     throw new Error("macOS only");
@@ -24561,7 +24543,7 @@ async function runAppleScript(script, { humanReadableOutput = true, signal } = {
 var execFileAsync2;
 var init_run_applescript = __esm({
   "node_modules/run-applescript/index.js"() {
-    execFileAsync2 = promisify2(execFile2);
+    execFileAsync2 = promisify4(execFile4);
   }
 });
 
@@ -24586,8 +24568,8 @@ var init_bundle_name = __esm({
 
 // node_modules/default-browser/windows.js
 import process9 from "node:process";
-import { promisify as promisify3 } from "node:util";
-import { execFile as execFile3 } from "node:child_process";
+import { promisify as promisify5 } from "node:util";
+import { execFile as execFile5 } from "node:child_process";
 async function defaultBrowser(_execFileAsync = execFileAsync3) {
   const regPath = `${process9.env.SYSTEMROOT ?? process9.env.windir ?? "C:\\Windows"}\\System32\\reg.exe`;
   const { stdout } = await _execFileAsync(regPath, [
@@ -24610,7 +24592,7 @@ async function defaultBrowser(_execFileAsync = execFileAsync3) {
 var execFileAsync3, windowsBrowserProgIds, _windowsBrowserProgIdMap, UnknownBrowserError;
 var init_windows = __esm({
   "node_modules/default-browser/windows.js"() {
-    execFileAsync3 = promisify3(execFile3);
+    execFileAsync3 = promisify5(execFile5);
     windowsBrowserProgIds = {
       MSEdgeHTM: { name: "Edge", id: "com.microsoft.edge" },
       // The missing `L` is correct.
@@ -24637,9 +24619,9 @@ var init_windows = __esm({
 });
 
 // node_modules/default-browser/index.js
-import { promisify as promisify4 } from "node:util";
+import { promisify as promisify6 } from "node:util";
 import process10 from "node:process";
-import { execFile as execFile4 } from "node:child_process";
+import { execFile as execFile6 } from "node:child_process";
 async function defaultBrowser2() {
   if (process10.platform === "darwin") {
     const id = await defaultBrowserId();
@@ -24663,8 +24645,19 @@ var init_default_browser = __esm({
     init_default_browser_id();
     init_bundle_name();
     init_windows();
-    execFileAsync4 = promisify4(execFile4);
+    init_windows();
+    execFileAsync4 = promisify6(execFile6);
     titleize = (string) => string.toLowerCase().replaceAll(/(?:^|\s|-)\S/g, (x) => x.toUpperCase());
+  }
+});
+
+// node_modules/is-in-ssh/index.js
+import process11 from "node:process";
+var isInSsh, is_in_ssh_default;
+var init_is_in_ssh = __esm({
+  "node_modules/is-in-ssh/index.js"() {
+    isInSsh = Boolean(process11.env.SSH_CONNECTION || process11.env.SSH_CLIENT || process11.env.SSH_TTY);
+    is_in_ssh_default = isInSsh;
   }
 });
 
@@ -24675,38 +24668,11 @@ __export(open_exports, {
   default: () => open_default,
   openApp: () => openApp
 });
-import process11 from "node:process";
-import { Buffer as Buffer2 } from "node:buffer";
-import path2 from "node:path";
+import process12 from "node:process";
+import path3 from "node:path";
 import { fileURLToPath } from "node:url";
-import { promisify as promisify5 } from "node:util";
-import childProcess from "node:child_process";
+import childProcess3 from "node:child_process";
 import fs7, { constants as fsConstants2 } from "node:fs/promises";
-async function getWindowsDefaultBrowserFromWsl() {
-  const powershellPath = await powerShellPath();
-  const rawCommand = String.raw`(Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice").ProgId`;
-  const encodedCommand = Buffer2.from(rawCommand, "utf16le").toString("base64");
-  const { stdout } = await execFile5(
-    powershellPath,
-    [
-      "-NoProfile",
-      "-NonInteractive",
-      "-ExecutionPolicy",
-      "Bypass",
-      "-EncodedCommand",
-      encodedCommand
-    ],
-    { encoding: "utf8" }
-  );
-  const progId = stdout.trim();
-  const browserMap = {
-    ChromeHTML: "com.google.chrome",
-    BraveHTML: "com.brave.Browser",
-    MSEdgeHTM: "com.microsoft.edge",
-    FirefoxURL: "org.mozilla.firefox"
-  };
-  return browserMap[progId] ? { id: browserMap[progId] } : {};
-}
 function detectArchBinary(binary) {
   if (typeof binary === "string" || Array.isArray(binary)) {
     return binary;
@@ -24717,7 +24683,7 @@ function detectArchBinary(binary) {
   }
   return archBinary;
 }
-function detectPlatformBinary({ [platform2]: platformBinary }, { wsl }) {
+function detectPlatformBinary({ [platform2]: platformBinary }, { wsl } = {}) {
   if (wsl && is_wsl_default) {
     return detectArchBinary(wsl);
   }
@@ -24726,27 +24692,32 @@ function detectPlatformBinary({ [platform2]: platformBinary }, { wsl }) {
   }
   return detectArchBinary(platformBinary);
 }
-var execFile5, __dirname, localXdgOpenPath, platform2, arch2, pTryEach, baseOpen, open2, openApp, apps, open_default;
+var fallbackAttemptSymbol, __dirname, localXdgOpenPath, platform2, arch2, tryEachApp, baseOpen, open2, openApp, apps, open_default;
 var init_open = __esm({
   "node_modules/open/index.js"() {
     init_wsl_utils();
+    init_powershell_utils();
     init_define_lazy_prop();
     init_default_browser();
     init_is_inside_container();
-    execFile5 = promisify5(childProcess.execFile);
-    __dirname = path2.dirname(fileURLToPath(import.meta.url));
-    localXdgOpenPath = path2.join(__dirname, "xdg-open");
-    ({ platform: platform2, arch: arch2 } = process11);
-    pTryEach = async (array, mapper) => {
-      let latestError;
-      for (const item of array) {
+    init_is_in_ssh();
+    fallbackAttemptSymbol = /* @__PURE__ */ Symbol("fallbackAttempt");
+    __dirname = import.meta.url ? path3.dirname(fileURLToPath(import.meta.url)) : "";
+    localXdgOpenPath = path3.join(__dirname, "xdg-open");
+    ({ platform: platform2, arch: arch2 } = process12);
+    tryEachApp = async (apps2, opener) => {
+      if (apps2.length === 0) {
+        return;
+      }
+      const errors = [];
+      for (const app of apps2) {
         try {
-          return await mapper(item);
+          return await opener(app);
         } catch (error2) {
-          latestError = error2;
+          errors.push(error2);
         }
       }
-      throw latestError;
+      throw new AggregateError(errors, "Failed to open in all supported apps");
     };
     baseOpen = async (options) => {
       options = {
@@ -24756,45 +24727,62 @@ var init_open = __esm({
         allowNonzeroExitCode: false,
         ...options
       };
+      const isFallbackAttempt = options[fallbackAttemptSymbol] === true;
+      delete options[fallbackAttemptSymbol];
       if (Array.isArray(options.app)) {
-        return pTryEach(options.app, (singleApp) => baseOpen({
+        return tryEachApp(options.app, (singleApp) => baseOpen({
           ...options,
-          app: singleApp
+          app: singleApp,
+          [fallbackAttemptSymbol]: true
         }));
       }
       let { name: app, arguments: appArguments = [] } = options.app ?? {};
       appArguments = [...appArguments];
       if (Array.isArray(app)) {
-        return pTryEach(app, (appName) => baseOpen({
+        return tryEachApp(app, (appName) => baseOpen({
           ...options,
           app: {
             name: appName,
             arguments: appArguments
-          }
+          },
+          [fallbackAttemptSymbol]: true
         }));
       }
       if (app === "browser" || app === "browserPrivate") {
         const ids = {
           "com.google.chrome": "chrome",
           "google-chrome.desktop": "chrome",
-          "com.brave.Browser": "brave",
+          "com.brave.browser": "brave",
           "org.mozilla.firefox": "firefox",
           "firefox.desktop": "firefox",
           "com.microsoft.msedge": "edge",
           "com.microsoft.edge": "edge",
           "com.microsoft.edgemac": "edge",
-          "microsoft-edge.desktop": "edge"
+          "microsoft-edge.desktop": "edge",
+          "com.apple.safari": "safari"
         };
         const flags = {
           chrome: "--incognito",
           brave: "--incognito",
           firefox: "--private-window",
           edge: "--inPrivate"
+          // Safari doesn't support private mode via command line
         };
-        const browser = is_wsl_default ? await getWindowsDefaultBrowserFromWsl() : await defaultBrowser2();
-        if (browser.id in ids) {
-          const browserName = ids[browser.id];
+        let browser;
+        if (is_wsl_default) {
+          const progId = await wslDefaultBrowser();
+          const browserInfo = _windowsBrowserProgIdMap.get(progId);
+          browser = browserInfo ?? {};
+        } else {
+          browser = await defaultBrowser2();
+        }
+        const browserId = browser.id?.toLowerCase();
+        if (Object.hasOwn(ids, browserId)) {
+          const browserName = ids[browserId];
           if (app === "browserPrivate") {
+            if (browserName === "safari") {
+              throw new Error("Safari doesn't support opening in private mode via command line");
+            }
             appArguments.push(flags[browserName]);
           }
           return baseOpen({
@@ -24810,6 +24798,10 @@ var init_open = __esm({
       let command;
       const cliArguments = [];
       const childProcessOptions = {};
+      let shouldUseWindowsInWsl = false;
+      if (is_wsl_default && !isInsideContainer() && !is_in_ssh_default && !app) {
+        shouldUseWindowsInWsl = await canAccessPowerShell();
+      }
       if (platform2 === "darwin") {
         command = "open";
         if (options.wait) {
@@ -24824,35 +24816,38 @@ var init_open = __esm({
         if (app) {
           cliArguments.push("-a", app);
         }
-      } else if (platform2 === "win32" || is_wsl_default && !isInsideContainer() && !app) {
-        command = await powerShellPath();
-        cliArguments.push(
-          "-NoProfile",
-          "-NonInteractive",
-          "-ExecutionPolicy",
-          "Bypass",
-          "-EncodedCommand"
-        );
+      } else if (platform2 === "win32" || shouldUseWindowsInWsl) {
+        command = await powerShellPath2();
+        cliArguments.push(...executePowerShell.argumentsPrefix);
         if (!is_wsl_default) {
           childProcessOptions.windowsVerbatimArguments = true;
         }
-        const encodedArguments = ["Start"];
+        if (is_wsl_default && options.target) {
+          options.target = await convertWslPathToWindows(options.target);
+        }
+        const encodedArguments = ["$ProgressPreference = 'SilentlyContinue';", "Start"];
         if (options.wait) {
           encodedArguments.push("-Wait");
         }
         if (app) {
-          encodedArguments.push(`"\`"${app}\`""`);
+          encodedArguments.push(executePowerShell.escapeArgument(app));
           if (options.target) {
             appArguments.push(options.target);
           }
         } else if (options.target) {
-          encodedArguments.push(`"${options.target}"`);
+          encodedArguments.push(executePowerShell.escapeArgument(options.target));
         }
         if (appArguments.length > 0) {
-          appArguments = appArguments.map((argument) => `"\`"${argument}\`""`);
+          appArguments = appArguments.map((argument) => executePowerShell.escapeArgument(argument));
           encodedArguments.push("-ArgumentList", appArguments.join(","));
         }
-        options.target = Buffer2.from(encodedArguments.join(" "), "utf16le").toString("base64");
+        options.target = executePowerShell.encodeCommand(encodedArguments.join(" "));
+        if (!options.wait) {
+          childProcessOptions.stdio = "ignore";
+        }
+        if (is_wsl_default) {
+          childProcessOptions.cwd = path3.dirname(command);
+        }
       } else {
         if (app) {
           command = app;
@@ -24864,7 +24859,7 @@ var init_open = __esm({
             exeLocalXdgOpen = true;
           } catch {
           }
-          const useSystemXdgOpen = process11.versions.electron ?? (platform2 === "android" || isBundled || !exeLocalXdgOpen);
+          const useSystemXdgOpen = process12.versions.electron ?? (platform2 === "android" || isBundled || !exeLocalXdgOpen);
           command = useSystemXdgOpen ? "xdg-open" : localXdgOpenPath;
         }
         if (appArguments.length > 0) {
@@ -24881,12 +24876,12 @@ var init_open = __esm({
       if (options.target) {
         cliArguments.push(options.target);
       }
-      const subprocess = childProcess.spawn(command, cliArguments, childProcessOptions);
+      const subprocess = childProcess3.spawn(command, cliArguments, childProcessOptions);
       if (options.wait) {
         return new Promise((resolve, reject) => {
           subprocess.once("error", reject);
           subprocess.once("close", (exitCode) => {
-            if (!options.allowNonzeroExitCode && exitCode > 0) {
+            if (!options.allowNonzeroExitCode && exitCode !== 0) {
               reject(new Error(`Exited with code ${exitCode}`));
               return;
             }
@@ -24894,8 +24889,30 @@ var init_open = __esm({
           });
         });
       }
+      if (isFallbackAttempt || platform2 === "win32" || shouldUseWindowsInWsl) {
+        return new Promise((resolve, reject) => {
+          subprocess.once("error", reject);
+          subprocess.once("spawn", () => {
+            subprocess.once("close", (exitCode) => {
+              subprocess.off("error", reject);
+              if (isFallbackAttempt && exitCode !== 0) {
+                reject(new Error(`Exited with code ${exitCode}`));
+                return;
+              }
+              subprocess.unref();
+              resolve(subprocess);
+            });
+          });
+        });
+      }
       subprocess.unref();
-      return subprocess;
+      return new Promise((resolve, reject) => {
+        subprocess.once("error", reject);
+        subprocess.once("spawn", () => {
+          subprocess.off("error", reject);
+          resolve(subprocess);
+        });
+      });
     };
     open2 = (target, options) => {
       if (typeof target !== "string") {
@@ -24922,11 +24939,15 @@ var init_open = __esm({
         }
       });
     };
-    apps = {};
+    apps = {
+      browser: "browser",
+      browserPrivate: "browserPrivate"
+    };
     defineLazyProperty(apps, "chrome", () => detectPlatformBinary({
       darwin: "google chrome",
       win32: "chrome",
-      linux: ["google-chrome", "google-chrome-stable", "chromium"]
+      // `chromium-browser` is the older deb package name used by Ubuntu/Debian before snap.
+      linux: ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]
     }, {
       wsl: {
         ia32: "/mnt/c/Program Files (x86)/Google/Chrome/Application/chrome.exe",
@@ -24957,8 +24978,9 @@ var init_open = __esm({
     }, {
       wsl: "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
     }));
-    defineLazyProperty(apps, "browser", () => "browser");
-    defineLazyProperty(apps, "browserPrivate", () => "browserPrivate");
+    defineLazyProperty(apps, "safari", () => detectPlatformBinary({
+      darwin: "Safari"
+    }));
     open_default = open2;
   }
 });
@@ -27220,7 +27242,7 @@ async function deployIntegrationRuntime(ctx, name3, body) {
 }
 
 // node_modules/@azure/identity/dist/esm/constants.js
-var SDK_VERSION = `4.13.3`;
+var SDK_VERSION = `4.14.1`;
 var DeveloperSignOnClientId = "04b07795-8ddb-461a-bbee-02f9e1bf7b46";
 var DefaultTenantId = "common";
 var AzureAuthorityHosts;
@@ -27883,44 +27905,6 @@ var tracingClient = createTracingClient({
 // node_modules/@azure/identity/dist/esm/credentials/chainedTokenCredential.js
 var logger2 = credentialLogger("ChainedTokenCredential");
 
-// node_modules/@azure/msal-node/dist/index.mjs
-var dist_exports = {};
-__export(dist_exports, {
-  AuthError: () => AuthError,
-  AuthErrorCodes: () => AuthErrorCodes_exports,
-  AzureCloudInstance: () => AzureCloudInstance,
-  ClientAssertion: () => ClientAssertion,
-  ClientAuthError: () => ClientAuthError,
-  ClientAuthErrorCodes: () => ClientAuthErrorCodes_exports,
-  ClientConfigurationError: () => ClientConfigurationError,
-  ClientConfigurationErrorCodes: () => ClientConfigurationErrorCodes_exports,
-  ConfidentialClientApplication: () => ConfidentialClientApplication,
-  CryptoProvider: () => CryptoProvider,
-  DistributedCachePlugin: () => DistributedCachePlugin,
-  InteractionRequiredAuthError: () => InteractionRequiredAuthError,
-  InteractionRequiredAuthErrorCodes: () => InteractionRequiredAuthErrorCodes_exports,
-  LogLevel: () => LogLevel,
-  Logger: () => Logger,
-  ManagedIdentityApplication: () => ManagedIdentityApplication,
-  ManagedIdentitySourceNames: () => ManagedIdentitySourceNames,
-  PromptValue: () => PromptValue2,
-  ProtocolMode: () => ProtocolMode,
-  PublicClientApplication: () => PublicClientApplication,
-  ResponseMode: () => ResponseMode2,
-  ServerError: () => ServerError,
-  TokenCache: () => TokenCache,
-  TokenCacheContext: () => TokenCacheContext,
-  internals: () => internals_exports,
-  version: () => version2
-});
-
-// node_modules/@azure/msal-node/dist/internals.mjs
-var internals_exports = {};
-__export(internals_exports, {
-  Deserializer: () => Deserializer,
-  Serializer: () => Serializer
-});
-
 // node_modules/@azure/msal-node/dist/cache/serializer/Serializer.mjs
 var Serializer = class {
   /**
@@ -28056,7 +28040,7 @@ var Serializer = class {
   }
 };
 
-// node_modules/@azure/msal-common/dist/constants/AADServerParamKeys.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/constants/AADServerParamKeys.mjs
 var AADServerParamKeys_exports = {};
 __export(AADServerParamKeys_exports, {
   ACCESS_TOKEN: () => ACCESS_TOKEN,
@@ -28096,6 +28080,7 @@ __export(AADServerParamKeys_exports, {
   NONCE: () => NONCE,
   OBO_ASSERTION: () => OBO_ASSERTION,
   ON_BEHALF_OF: () => ON_BEHALF_OF,
+  POPUP_ORIGIN_CHECK_DONE: () => POPUP_ORIGIN_CHECK_DONE,
   POST_LOGOUT_URI: () => POST_LOGOUT_URI,
   PROMPT: () => PROMPT,
   REDIRECT_URI: () => REDIRECT_URI,
@@ -28192,8 +28177,9 @@ var USERNAME = "username";
 var USER_ID = "user_id";
 var FMI_PATH = "fmi_path";
 var ATTRIBUTE_TOKENS = "attribute_tokens";
+var POPUP_ORIGIN_CHECK_DONE = "pocd";
 
-// node_modules/@azure/msal-common/dist/cache/utils/AccountEntityUtils.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/cache/utils/AccountEntityUtils.mjs
 var AccountEntityUtils_exports = {};
 __export(AccountEntityUtils_exports, {
   createAccountEntity: () => createAccountEntity,
@@ -28205,7 +28191,7 @@ __export(AccountEntityUtils_exports, {
   isSingleTenant: () => isSingleTenant
 });
 
-// node_modules/@azure/msal-common/dist/utils/Constants.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/utils/Constants.mjs
 var Constants_exports = {};
 __export(Constants_exports, {
   AADAuthority: () => AADAuthority,
@@ -28530,7 +28516,7 @@ var EncodingTypes = {
   UTF8: "utf-8"
 };
 
-// node_modules/@azure/msal-common/dist/error/AuthError.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/AuthError.mjs
 function getDefaultErrorMessage(code) {
   return `See https://aka.ms/msal.js.errors#${code} for details`;
 }
@@ -28551,7 +28537,7 @@ function createAuthError(code, correlationId, additionalMessage) {
   return new AuthError(code, correlationId, additionalMessage || getDefaultErrorMessage(code));
 }
 
-// node_modules/@azure/msal-common/dist/error/ClientAuthError.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/ClientAuthError.mjs
 var ClientAuthError = class _ClientAuthError extends AuthError {
   constructor(errorCode2, correlationId, additionalMessage) {
     super(errorCode2, correlationId, additionalMessage);
@@ -28563,7 +28549,7 @@ function createClientAuthError(errorCode2, correlationId, additionalMessage) {
   return new ClientAuthError(errorCode2, correlationId, additionalMessage);
 }
 
-// node_modules/@azure/msal-common/dist/error/ClientAuthErrorCodes.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/ClientAuthErrorCodes.mjs
 var ClientAuthErrorCodes_exports = {};
 __export(ClientAuthErrorCodes_exports, {
   authorizationCodeMissingFromServerResponse: () => authorizationCodeMissingFromServerResponse,
@@ -28644,7 +28630,7 @@ var platformBrokerError = "platform_broker_error";
 var resourceParameterRequired = "resource_parameter_required";
 var misplacedResourceParam = "misplaced_resource_parameter";
 
-// node_modules/@azure/msal-common/dist/account/ClientInfo.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/account/ClientInfo.mjs
 function buildClientInfo(rawClientInfo, base64Decode) {
   if (!rawClientInfo) {
     throw createClientAuthError(clientInfoEmptyError, "");
@@ -28667,7 +28653,7 @@ function buildClientInfoFromHomeAccountId(homeAccountId) {
   };
 }
 
-// node_modules/@azure/msal-common/dist/account/AuthToken.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/account/AuthToken.mjs
 var AuthToken_exports = {};
 __export(AuthToken_exports, {
   extractTokenClaims: () => extractTokenClaims,
@@ -28702,7 +28688,7 @@ function getJWSPayload(authToken, correlationId) {
   return matches[2];
 }
 
-// node_modules/@azure/msal-common/dist/account/AccountInfo.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/account/AccountInfo.mjs
 function tenantIdMatchesHomeTenant(tenantId, homeAccountId) {
   return !!tenantId && !!homeAccountId && tenantId === homeAccountId.split(".")[1];
 }
@@ -28750,14 +28736,14 @@ function updateAccountTenantProfileData(baseAccountInfo, tenantProfile, idTokenC
   return updatedAccountInfo;
 }
 
-// node_modules/@azure/msal-common/dist/authority/AuthorityType.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/authority/AuthorityType.mjs
 var AuthorityType = {
   Default: 0,
   Adfs: 1,
   Ciam: 3
 };
 
-// node_modules/@azure/msal-common/dist/account/TokenClaims.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/account/TokenClaims.mjs
 function getTenantIdFromIdTokenClaims(idTokenClaims) {
   if (idTokenClaims) {
     const tenantId = idTokenClaims.tid || idTokenClaims.tfp || idTokenClaims.acr;
@@ -28766,7 +28752,7 @@ function getTenantIdFromIdTokenClaims(idTokenClaims) {
   return null;
 }
 
-// node_modules/@azure/msal-common/dist/authority/ProtocolMode.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/authority/ProtocolMode.mjs
 var ProtocolMode = {
   /**
    * Auth Code + PKCE with Entra ID (formerly AAD) specific optimizations and features
@@ -28783,7 +28769,7 @@ var ProtocolMode = {
   EAR: "EAR"
 };
 
-// node_modules/@azure/msal-common/dist/cache/utils/AccountEntityUtils.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/cache/utils/AccountEntityUtils.mjs
 function generateAccountId(accountEntity) {
   const accountId = [
     accountEntity.homeAccountId,
@@ -28919,7 +28905,7 @@ function isAccountEntity(entity) {
   return entity.hasOwnProperty("homeAccountId") && entity.hasOwnProperty("environment") && entity.hasOwnProperty("realm") && entity.hasOwnProperty("localAccountId") && entity.hasOwnProperty("username") && entity.hasOwnProperty("authorityType");
 }
 
-// node_modules/@azure/msal-common/dist/error/AuthErrorCodes.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/AuthErrorCodes.mjs
 var AuthErrorCodes_exports = {};
 __export(AuthErrorCodes_exports, {
   postRequestFailed: () => postRequestFailed,
@@ -28928,7 +28914,7 @@ __export(AuthErrorCodes_exports, {
 var unexpectedError = "unexpected_error";
 var postRequestFailed = "post_request_failed";
 
-// node_modules/@azure/msal-common/dist/error/ClientConfigurationError.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/ClientConfigurationError.mjs
 var ClientConfigurationError = class _ClientConfigurationError extends AuthError {
   constructor(errorCode2, correlationId) {
     super(errorCode2, correlationId);
@@ -28940,7 +28926,32 @@ function createClientConfigurationError(errorCode2, correlationId) {
   return new ClientConfigurationError(errorCode2, correlationId);
 }
 
-// node_modules/@azure/msal-common/dist/error/ClientConfigurationErrorCodes.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/network/ResponseHeaders.mjs
+var normalizedHeaderRecords = /* @__PURE__ */ new WeakSet();
+function normalizeResponseHeaders(headers) {
+  if (normalizedHeaderRecords.has(headers)) {
+    return headers;
+  }
+  const normalized = Object.fromEntries(Object.entries(headers).map(([name3, value]) => [
+    name3.toLowerCase(),
+    value
+  ]));
+  normalizedHeaderRecords.add(normalized);
+  return normalized;
+}
+function getResponseHeader(headers, name3) {
+  const key = name3.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(headers, key)) {
+    return headers[key];
+  }
+  if (normalizedHeaderRecords.has(headers)) {
+    return void 0;
+  }
+  const headerName = Object.keys(headers).find((header) => header.toLowerCase() === key);
+  return headerName === void 0 ? void 0 : headers[headerName];
+}
+
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/ClientConfigurationErrorCodes.mjs
 var ClientConfigurationErrorCodes_exports = {};
 __export(ClientConfigurationErrorCodes_exports, {
   authorityMismatch: () => authorityMismatch,
@@ -29005,12 +29016,12 @@ var invalidDpopHtu = "invalid_dpop_htu";
 var invalidDpopNonce = "invalid_dpop_nonce";
 var dpopMissingResourceContext = "dpop_missing_resource_context";
 
-// node_modules/@azure/msal-common/dist/authority/OpenIdConfigResponse.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/authority/OpenIdConfigResponse.mjs
 function isOpenIdConfigResponse(response) {
   return response.hasOwnProperty("authorization_endpoint") && response.hasOwnProperty("token_endpoint") && response.hasOwnProperty("issuer") && response.hasOwnProperty("jwks_uri");
 }
 
-// node_modules/@azure/msal-common/dist/utils/StringUtils.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/utils/StringUtils.mjs
 var StringUtils = class {
   /**
    * Check if stringified object is empty
@@ -29081,7 +29092,12 @@ var StringUtils = class {
   }
 };
 
-// node_modules/@azure/msal-common/dist/url/UrlString.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/url/UrlString.mjs
+var UNSAFE_AUTHORITY = /[\x00-\x20\x7f\\@]/;
+var DEFAULT_PORTS = {
+  "https:": ":443",
+  "http:": ":80"
+};
 var UrlString = class _UrlString {
   get urlString() {
     return this._urlString;
@@ -29179,6 +29195,19 @@ var UrlString = class _UrlString {
       AbsolutePath: match[5],
       QueryString: match[7]
     };
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(this.urlString);
+    } catch {
+      throw createClientConfigurationError(urlParseError, this.correlationId);
+    }
+    const host = urlComponents.HostNameAndPort?.toLowerCase();
+    const schemeAndAuthority = `${urlComponents.Protocol}//${host}`;
+    const defaultPort = DEFAULT_PORTS[parsedUrl.protocol] ?? "";
+    const hostMatches = host === parsedUrl.host || host === `${parsedUrl.host}${defaultPort}` || host?.startsWith("[") && new URL(`${urlComponents.Protocol}//${host}`).host === parsedUrl.host;
+    if (UNSAFE_AUTHORITY.test(schemeAndAuthority) || !hostMatches) {
+      throw createClientConfigurationError(urlParseError, this.correlationId);
+    }
     let pathSegments = urlComponents.AbsolutePath.split("/");
     pathSegments = pathSegments.filter((val) => val && val.length > 0);
     urlComponents.PathSegments = pathSegments;
@@ -29208,7 +29237,7 @@ var UrlString = class _UrlString {
   }
 };
 
-// node_modules/@azure/msal-common/dist/authority/AuthorityMetadata.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/authority/AuthorityMetadata.mjs
 var endpointHosts = [
   { host: "login.microsoftonline.com" },
   { host: "login.partner.microsoftonline.cn" },
@@ -29332,7 +29361,7 @@ function getCloudDiscoveryMetadataFromNetworkResponse(response, authorityHost) {
   return null;
 }
 
-// node_modules/@azure/msal-common/dist/authority/AuthorityOptions.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/authority/AuthorityOptions.mjs
 var AzureCloudInstance = {
   // AzureCloudInstance is not specified.
   None: "none",
@@ -29346,17 +29375,17 @@ var AzureCloudInstance = {
   AzureUsGovernment: "https://login.microsoftonline.us"
 };
 
-// node_modules/@azure/msal-common/dist/authority/CloudInstanceDiscoveryResponse.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/authority/CloudInstanceDiscoveryResponse.mjs
 function isCloudInstanceDiscoveryResponse(response) {
   return response.hasOwnProperty("tenant_discovery_endpoint") && response.hasOwnProperty("metadata");
 }
 
-// node_modules/@azure/msal-common/dist/authority/CloudInstanceDiscoveryErrorResponse.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/authority/CloudInstanceDiscoveryErrorResponse.mjs
 function isCloudInstanceDiscoveryErrorResponse(response) {
   return response.hasOwnProperty("error") && response.hasOwnProperty("error_description");
 }
 
-// node_modules/@azure/msal-common/dist/telemetry/performance/PerformanceEvents.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/telemetry/performance/PerformanceEvents.mjs
 var NetworkClientSendPostRequestAsync = "networkClientSendPostRequestAsync";
 var RefreshTokenClientExecutePostToTokenEndpoint = "refreshTokenClientExecutePostToTokenEndpoint";
 var AuthorizationCodeClientExecutePostToTokenEndpoint = "authorizationCodeClientExecutePostToTokenEndpoint";
@@ -29381,7 +29410,7 @@ var RegionDiscoveryGetRegionFromIMDS = "regionDiscoveryGetRegionFromIMDS";
 var RegionDiscoveryGetCurrentVersion = "regionDiscoveryGetCurrentVersion";
 var CacheManagerGetRefreshToken = "cacheManagerGetRefreshToken";
 
-// node_modules/@azure/msal-common/dist/utils/FunctionWrappers.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/utils/FunctionWrappers.mjs
 var invoke = (callback, eventName, logger27, telemetryClient, correlationId) => {
   return (...args) => {
     logger27.trace(`Executing function '${eventName}'`, correlationId);
@@ -29399,7 +29428,7 @@ var invoke = (callback, eventName, logger27, telemetryClient, correlationId) => 
     } catch (e) {
       logger27.trace(`Error occurred in '${eventName}'`, correlationId);
       try {
-        logger27.trace(JSON.stringify(e), correlationId);
+        logger27.tracePii(`Error details: '${JSON.stringify(e)}'`, correlationId);
       } catch (e2) {
         logger27.trace("Unable to print error message.", correlationId);
       }
@@ -29426,7 +29455,7 @@ var invokeAsync = (callback, eventName, logger27, telemetryClient, correlationId
     }).catch((e) => {
       logger27.trace(`Error occurred in '${eventName}'`, correlationId);
       try {
-        logger27.trace(JSON.stringify(e), correlationId);
+        logger27.tracePii(`Error details: '${JSON.stringify(e)}'`, correlationId);
       } catch (e2) {
         logger27.trace("Unable to print error message.", correlationId);
       }
@@ -29438,7 +29467,13 @@ var invokeAsync = (callback, eventName, logger27, telemetryClient, correlationId
   };
 };
 
-// node_modules/@azure/msal-common/dist/authority/RegionDiscovery.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/authority/RegionDiscovery.mjs
+var REGION_NAME_PATTERN = /^[a-z][a-z0-9-]*$/i;
+var MAX_REGION_NAME_LENGTH = 63;
+function isValidRegion(region) {
+  return typeof region === "string" && region.length <= MAX_REGION_NAME_LENGTH && REGION_NAME_PATTERN.test(region) && // Keep the trailing-hyphen rule explicit rather than complicating the pattern.
+  !region.endsWith("-");
+}
 var RegionDiscovery = class _RegionDiscovery {
   constructor(networkInterface, logger27, performanceClient, correlationId) {
     this.networkInterface = networkInterface;
@@ -29484,10 +29519,14 @@ var RegionDiscovery = class _RegionDiscovery {
     } else {
       regionDiscoveryMetadata.region_source = RegionDiscoverySources.ENVIRONMENT_VARIABLE;
     }
-    if (!autodetectedRegionName) {
+    if (!autodetectedRegionName || !isValidRegion(autodetectedRegionName)) {
+      if (autodetectedRegionName) {
+        this.logger.warning("Region discovery returned an invalid region. Using the global authority.", this.correlationId);
+      }
       regionDiscoveryMetadata.region_source = RegionDiscoverySources.FAILED_AUTO_DETECTION;
+      return null;
     }
-    return autodetectedRegionName || null;
+    return autodetectedRegionName;
   }
   /**
    * Make the call to the IMDS endpoint
@@ -29522,7 +29561,7 @@ RegionDiscovery.IMDS_OPTIONS = {
   }
 };
 
-// node_modules/@azure/msal-common/dist/cache/utils/CacheHelpers.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/cache/utils/CacheHelpers.mjs
 var CacheHelpers_exports = {};
 __export(CacheHelpers_exports, {
   createAccessTokenEntity: () => createAccessTokenEntity,
@@ -29544,7 +29583,7 @@ __export(CacheHelpers_exports, {
   updateCloudDiscoveryMetadata: () => updateCloudDiscoveryMetadata
 });
 
-// node_modules/@azure/msal-common/dist/utils/TimeUtils.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/utils/TimeUtils.mjs
 var TimeUtils_exports = {};
 __export(TimeUtils_exports, {
   delay: () => delay,
@@ -29584,7 +29623,7 @@ function delay(t, value) {
   return new Promise((resolve) => setTimeout(() => resolve(value), t));
 }
 
-// node_modules/@azure/msal-common/dist/cache/utils/CacheHelpers.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/cache/utils/CacheHelpers.mjs
 function createIdTokenEntity(homeAccountId, environment, idToken, clientId, tenantId) {
   const idTokenEntity = {
     credentialType: CredentialType.ID_TOKEN,
@@ -29753,7 +29792,7 @@ function serializeAttributeTokens(attributeTokens) {
   return [...attributeTokens].sort().join(" ");
 }
 
-// node_modules/@azure/msal-common/dist/authority/Authority.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/authority/Authority.mjs
 var Authority = class _Authority {
   constructor(authority, networkInterface, cacheManager, authorityOptions, logger27, correlationId, performanceClient, managedIdentity) {
     this.canonicalAuthority = authority;
@@ -30467,6 +30506,9 @@ Error Description: '${typedError.message}'`, this.correlationId);
    * @param region string
    */
   static buildRegionalAuthorityString(host, region, correlationId, queryString) {
+    if (!isValidRegion(region)) {
+      throw createClientConfigurationError(urlParseError, correlationId);
+    }
     const authorityUrlInstance = new UrlString(host, correlationId);
     authorityUrlInstance.validateAsUri();
     const authorityUrlParts = authorityUrlInstance.getUrlComponents();
@@ -30475,7 +30517,7 @@ Error Description: '${typedError.message}'`, this.correlationId);
       hostNameAndPort = `${region}.${REGIONAL_AUTH_PUBLIC_CLOUD_SUFFIX}`;
     }
     const url = UrlString.constructAuthorityUriFromObject({
-      ...authorityUrlInstance.getUrlComponents(),
+      ...authorityUrlParts,
       HostNameAndPort: hostNameAndPort
     }, correlationId).urlString;
     if (queryString)
@@ -30557,7 +30599,7 @@ function buildStaticAuthorityOptions(authOptions) {
   };
 }
 
-// node_modules/@azure/msal-common/dist/authority/AuthorityFactory.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/authority/AuthorityFactory.mjs
 var AuthorityFactory_exports = {};
 __export(AuthorityFactory_exports, {
   createDiscoveredInstance: () => createDiscoveredInstance
@@ -30573,7 +30615,7 @@ async function createDiscoveredInstance(authorityUri, networkClient, cacheManage
   }
 }
 
-// node_modules/@azure/msal-common/dist/request/RequestParameterBuilder.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/request/RequestParameterBuilder.mjs
 var RequestParameterBuilder_exports = {};
 __export(RequestParameterBuilder_exports, {
   addApplicationTelemetry: () => addApplicationTelemetry,
@@ -30607,6 +30649,7 @@ __export(RequestParameterBuilder_exports, {
   addOboAssertion: () => addOboAssertion,
   addPassword: () => addPassword,
   addPopToken: () => addPopToken,
+  addPopupOriginCheckDone: () => addPopupOriginCheckDone,
   addPostLogoutRedirectUri: () => addPostLogoutRedirectUri,
   addPrompt: () => addPrompt,
   addRedirectUri: () => addRedirectUri,
@@ -30626,7 +30669,7 @@ __export(RequestParameterBuilder_exports, {
   instrumentBrokerParams: () => instrumentBrokerParams
 });
 
-// node_modules/@azure/msal-common/dist/request/ScopeSet.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/request/ScopeSet.mjs
 var ScopeSet = class _ScopeSet {
   constructor(inputScopes, correlationId) {
     this.correlationId = correlationId;
@@ -30796,7 +30839,7 @@ var ScopeSet = class _ScopeSet {
   }
 };
 
-// node_modules/@azure/msal-common/dist/request/RequestParameterBuilder.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/request/RequestParameterBuilder.mjs
 function instrumentBrokerParams(parameters, correlationId, performanceClient) {
   if (!correlationId) {
     return;
@@ -30943,6 +30986,11 @@ function addInstanceAware(parameters) {
     parameters.set(INSTANCE_AWARE, "true");
   }
 }
+function addPopupOriginCheckDone(parameters) {
+  if (!parameters.has(POPUP_ORIGIN_CHECK_DONE)) {
+    parameters.set(POPUP_ORIGIN_CHECK_DONE, "1");
+  }
+}
 function addExtraParameters(parameters, extraParams) {
   Object.entries(extraParams).forEach(([key, value]) => {
     if (!parameters.has(key) && value) {
@@ -31044,10 +31092,10 @@ function addBrokerParameters(parameters, brokerClientId, brokerRedirectUri) {
     parameters.set(BROKER_REDIRECT_URI, brokerRedirectUri);
   }
 }
-function addEARParameters(parameters, jwk) {
+function addEARParameters(parameters, jwk, jweCrypto) {
   parameters.set(EAR_JWK, encodeURIComponent(jwk));
   const jweCryptoB64Encoded = "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0";
-  parameters.set(EAR_JWE_CRYPTO, jweCryptoB64Encoded);
+  parameters.set(EAR_JWE_CRYPTO, jweCrypto ?? jweCryptoB64Encoded);
 }
 function addResource(parameters, resource) {
   if (resource) {
@@ -31063,7 +31111,7 @@ function addAttributeTokens(parameters, attributeTokens) {
   }
 }
 
-// node_modules/@azure/msal-common/dist/utils/UrlUtils.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/utils/UrlUtils.mjs
 var UrlUtils_exports = {};
 __export(UrlUtils_exports, {
   getDeserializedResponse: () => getDeserializedResponse,
@@ -31086,6 +31134,9 @@ function getDeserializedResponse(responseString) {
   }
   try {
     const normalizedResponse = stripLeadingHashOrQuery(responseString);
+    if (!/^[^=&?#/]+(?:=|&|$)/.test(normalizedResponse)) {
+      return null;
+    }
     const deserializedHash = Object.fromEntries(new URLSearchParams(normalizedResponse));
     if (deserializedHash.code || deserializedHash.ear_jwe || deserializedHash.error || deserializedHash.error_description || deserializedHash.state) {
       return deserializedHash;
@@ -31140,7 +31191,7 @@ function validateUrl(url, logger27, correlationId) {
   }
 }
 
-// node_modules/@azure/msal-common/dist/crypto/ICrypto.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/crypto/ICrypto.mjs
 var JsonWebTokenAlgorithms = {
   ES256: "ES256",
   RS256: "RS256"
@@ -31175,7 +31226,7 @@ var DEFAULT_CRYPTO_IMPLEMENTATION = {
   }
 };
 
-// node_modules/@azure/msal-common/dist/crypto/ITokenBindingKeyManager.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/crypto/ITokenBindingKeyManager.mjs
 var DEFAULT_TOKEN_BINDING_KEY_MANAGER = {
   async provisionTokenBindingKey(request) {
     throw createClientAuthError(methodNotImplemented, request.correlationId);
@@ -31188,7 +31239,7 @@ var DEFAULT_TOKEN_BINDING_KEY_MANAGER = {
   }
 };
 
-// node_modules/@azure/msal-common/dist/logger/Logger.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/logger/Logger.mjs
 var LogLevel;
 (function(LogLevel2) {
   LogLevel2[LogLevel2["Error"] = 0] = "Error";
@@ -31414,15 +31465,15 @@ var Logger = class _Logger {
   }
 };
 
-// node_modules/@azure/msal-common/dist/packageMetadata.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/packageMetadata.mjs
 var name = "@azure/msal-common";
-var version = "16.14.1";
+var version = "16.18.0";
 
-// node_modules/@azure/msal-common/dist/error/CacheErrorCodes.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/CacheErrorCodes.mjs
 var cacheQuotaExceeded = "cache_quota_exceeded";
 var cacheErrorUnknown = "cache_error_unknown";
 
-// node_modules/@azure/msal-common/dist/error/CacheError.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/CacheError.mjs
 var CacheError = class _CacheError extends Error {
   constructor(errorCode2, errorMessage) {
     const message = errorMessage || getDefaultErrorMessage(errorCode2);
@@ -31444,7 +31495,7 @@ function createCacheError(e) {
   }
 }
 
-// node_modules/@azure/msal-common/dist/cache/CacheManager.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/cache/CacheManager.mjs
 var CacheManager = class {
   constructor(clientId, cryptoImpl, logger27, performanceClient, staticAuthorityOptions, tokenBindingKeyManager) {
     this.clientId = clientId;
@@ -31650,6 +31701,7 @@ var CacheManager = class {
     };
     const tokenKeys = this.getTokenKeys();
     const currentScopes = ScopeSet.fromString(credential.target, correlationId);
+    const accessTokenKeysToRemove = [];
     tokenKeys.accessToken.forEach((key) => {
       if (!this.accessTokenKeyMatchesFilter(key, accessTokenFilter, false)) {
         return;
@@ -31658,10 +31710,13 @@ var CacheManager = class {
       if (tokenEntity && this.credentialMatchesFilter(tokenEntity, accessTokenFilter, correlationId)) {
         const tokenScopeSet = ScopeSet.fromString(tokenEntity.target, correlationId);
         if (tokenScopeSet.intersectingScopeSets(currentScopes)) {
-          this.removeAccessToken(key, correlationId);
+          accessTokenKeysToRemove.push(key);
         }
       }
     });
+    for (const key of accessTokenKeysToRemove) {
+      await this.removeAccessTokenAndTokenBindingKey(key, correlationId, credential.keyId);
+    }
     await this.setAccessTokenCredential(credential, correlationId, kmsi, additionalCacheKeyHash);
   }
   /**
@@ -31828,18 +31883,22 @@ var CacheManager = class {
    * @param account
    */
   removeAccount(account, correlationId) {
-    this.removeAccountContext(account, correlationId);
     const accountKeys = this.getAccountKeys();
     const keyFilter = (key) => {
       return key.includes(account.homeAccountId) && key.includes(account.environment);
     };
+    this.getTokenKeys().idToken.filter(keyFilter).forEach((key) => {
+      this.removeIdToken(key, correlationId);
+    });
+    this.removeAccountContext(account, correlationId);
     accountKeys.filter(keyFilter).forEach((key) => {
       this.removeItem(key, correlationId);
       this.performanceClient.incrementFields({ accountsRemoved: 1 }, correlationId);
     });
   }
   /**
-   * Removes credentials associated with the provided account
+   * Removes access and refresh tokens associated with the provided account,
+   * preserving the account and its ID tokens.
    * @param account
    */
   removeAccountContext(account, correlationId) {
@@ -31847,9 +31906,6 @@ var CacheManager = class {
     const keyFilter = (key) => {
       return key.includes(account.homeAccountId) && key.includes(account.environment);
     };
-    allTokenKeys.idToken.filter(keyFilter).forEach((key) => {
-      this.removeIdToken(key, correlationId);
-    });
     allTokenKeys.accessToken.filter(keyFilter).forEach((key) => {
       this.removeAccessToken(key, correlationId);
     });
@@ -31863,12 +31919,32 @@ var CacheManager = class {
    * @param correlationId
    */
   removeAccessToken(key, correlationId) {
+    const credential = this.removeAccessTokenCredential(key, correlationId);
+    if (credential) {
+      void this.removeTokenBindingKeyForCredential(credential, correlationId);
+    }
+  }
+  /**
+   * Removes an access token and waits for any unreferenced token-binding key
+   * cleanup. Internal callers that require deterministic cleanup should use
+   * this method instead of the synchronous public cache contract.
+   */
+  async removeAccessTokenAndTokenBindingKey(key, correlationId, preservedKeyId) {
+    const credential = this.removeAccessTokenCredential(key, correlationId);
+    if (credential) {
+      await this.removeTokenBindingKeyForCredential(credential, correlationId, preservedKeyId);
+    }
+  }
+  removeAccessTokenCredential(key, correlationId) {
     const credential = this.getAccessTokenCredential(key, correlationId);
     if (!credential) {
-      return;
+      return null;
     }
     this.removeItem(key, correlationId);
     this.performanceClient.incrementFields({ accessTokensRemoved: 1 }, correlationId);
+    return credential;
+  }
+  async removeTokenBindingKeyForCredential(credential, correlationId, preservedKeyId) {
     if (credential.credentialType.toLowerCase() === CredentialType.ACCESS_TOKEN_WITH_AUTH_SCHEME.toLowerCase()) {
       const tokenType = credential.tokenType?.toLowerCase();
       switch (tokenType) {
@@ -31876,16 +31952,24 @@ var CacheManager = class {
         case AuthenticationScheme.DPOP.toLowerCase(): {
           const accessTokenWithAuthSchemeEntity = credential;
           const kid = accessTokenWithAuthSchemeEntity.keyId;
-          if (kid) {
-            void this.tokenBindingKeyManager.removeTokenBindingKey(kid, correlationId).catch(() => {
+          if (kid && kid !== preservedKeyId && !this.isTokenBindingKeyReferenced(kid, correlationId)) {
+            try {
+              await this.tokenBindingKeyManager.removeTokenBindingKey(kid, correlationId);
+            } catch {
               this.commonLogger.error("Failed to remove token binding key", correlationId);
               this.performanceClient?.incrementFields({ removeTokenBindingKeyFailure: 1 }, correlationId);
-            });
+            }
           }
           break;
         }
       }
     }
+  }
+  isTokenBindingKeyReferenced(keyId, correlationId) {
+    return this.getTokenKeys().accessToken.some((accessTokenKey) => {
+      const accessToken = this.getAccessTokenCredential(accessTokenKey, correlationId);
+      return accessToken?.keyId === keyId;
+    });
   }
   /**
    * Removes all app metadata objects from cache.
@@ -32015,6 +32099,7 @@ var CacheManager = class {
     this.commonLogger.trace("CacheManager - getAccessToken called", correlationId);
     const scopes = ScopeSet.createSearchScopes(request.scopes, correlationId);
     const authScheme = request.authenticationScheme || AuthenticationScheme.BEARER;
+    const normalizedAuthScheme = authScheme.toLowerCase();
     const credentialType = authScheme && authScheme.toLowerCase() !== AuthenticationScheme.BEARER.toLowerCase() ? CredentialType.ACCESS_TOKEN_WITH_AUTH_SCHEME : CredentialType.ACCESS_TOKEN;
     const attributeTokenPartition = serializeAttributeTokens(request.attributeTokens);
     const additionalCacheKeyComponents = attributeTokenPartition ? {
@@ -32028,7 +32113,7 @@ var CacheManager = class {
       realm: targetRealm || account.tenantId,
       target: scopes,
       tokenType: authScheme,
-      keyId: authScheme === AuthenticationScheme.SSH ? request.sshKid : void 0,
+      keyId: authScheme === AuthenticationScheme.SSH ? request.sshKid : normalizedAuthScheme === AuthenticationScheme.DPOP.toLowerCase() ? request.popKid || request.dpopJkt : void 0,
       additionalCacheKeyComponents
     };
     const accessTokenKeys = tokenKeys && tokenKeys.accessToken || this.getTokenKeys().accessToken;
@@ -32485,14 +32570,14 @@ var DefaultStorageClass = class extends CacheManager {
   }
 };
 
-// node_modules/@azure/msal-common/dist/telemetry/performance/PerformanceEvent.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/telemetry/performance/PerformanceEvent.mjs
 var PerformanceEventStatus = {
   NotStarted: 0,
   InProgress: 1,
   Completed: 2
 };
 
-// node_modules/@azure/msal-common/dist/telemetry/performance/StubPerformanceClient.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/telemetry/performance/StubPerformanceClient.mjs
 var StubPerformanceClient = class {
   generateId() {
     return "callback-id";
@@ -32548,7 +32633,7 @@ var StubPerformanceClient = class {
   }
 };
 
-// node_modules/@azure/msal-common/dist/config/ClientConfiguration.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/config/ClientConfiguration.mjs
 var DEFAULT_SYSTEM_OPTIONS = {
   tokenRenewalOffsetSeconds: DEFAULT_TOKEN_RENEWAL_OFFSET_SEC,
   preventCorsPreflight: false
@@ -32588,7 +32673,7 @@ var DEFAULT_TELEMETRY_OPTIONS = {
     appVersion: ""
   }
 };
-function buildClientConfiguration({ authOptions: userAuthOptions, systemOptions: userSystemOptions, loggerOptions: userLoggerOption, storageInterface: storageImplementation, networkInterface: networkImplementation, cryptoInterface: cryptoImplementation, tokenBindingKeyManager, clientCredentials, libraryInfo, telemetry, serverTelemetryManager, persistencePlugin, serializableCache }) {
+function buildClientConfiguration({ authOptions: userAuthOptions, systemOptions: userSystemOptions, loggerOptions: userLoggerOption, storageInterface: storageImplementation, networkInterface: networkImplementation, cryptoInterface: cryptoImplementation, tokenBindingKeyManager, dpopNonceProvider, clientCredentials, libraryInfo, telemetry, serverTelemetryManager, persistencePlugin, serializableCache }) {
   const loggerOptions = {
     ...DEFAULT_LOGGER_IMPLEMENTATION,
     ...userLoggerOption
@@ -32602,6 +32687,7 @@ function buildClientConfiguration({ authOptions: userAuthOptions, systemOptions:
     networkInterface: networkImplementation || DEFAULT_NETWORK_IMPLEMENTATION,
     cryptoInterface: cryptoImplementation || DEFAULT_CRYPTO_IMPLEMENTATION,
     tokenBindingKeyManager: resolvedTokenBindingKeyManager,
+    dpopNonceProvider,
     clientCredentials: clientCredentials || DEFAULT_CLIENT_CREDENTIALS,
     libraryInfo: { ...DEFAULT_LIBRARY_INFO, ...libraryInfo },
     telemetry: { ...DEFAULT_TELEMETRY_OPTIONS, ...telemetry },
@@ -32623,7 +32709,7 @@ function isOidcProtocolMode(config) {
   return config.authOptions.authority.options.protocolMode === ProtocolMode.OIDC;
 }
 
-// node_modules/@azure/msal-common/dist/cache/persistence/TokenCacheContext.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/cache/persistence/TokenCacheContext.mjs
 var TokenCacheContext = class {
   constructor(tokenCache, hasChanged) {
     this.cache = tokenCache;
@@ -32643,7 +32729,7 @@ var TokenCacheContext = class {
   }
 };
 
-// node_modules/@azure/msal-common/dist/error/JoseHeaderError.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/JoseHeaderError.mjs
 var JoseHeaderError = class _JoseHeaderError extends AuthError {
   constructor(errorCode2, correlationId, errorMessage) {
     super(errorCode2, correlationId, errorMessage);
@@ -32655,7 +32741,7 @@ function createJoseHeaderError(code, correlationId) {
   return new JoseHeaderError(code, correlationId);
 }
 
-// node_modules/@azure/msal-common/dist/utils/ObjectUtils.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/utils/ObjectUtils.mjs
 function isPlainObject2(value) {
   if (typeof value !== "object" || value === null || Object.prototype.toString.call(value) !== "[object Object]") {
     return false;
@@ -32670,13 +32756,13 @@ function isPlainObject2(value) {
   return Object.getPrototypeOf(value) === proto;
 }
 
-// node_modules/@azure/msal-common/dist/error/JoseHeaderErrorCodes.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/JoseHeaderErrorCodes.mjs
 var missingKidError = "missing_kid_error";
 var missingAlgError = "missing_alg_error";
 var missingJwkError = "missing_jwk_error";
 var invalidJwkError = "invalid_jwk_error";
 
-// node_modules/@azure/msal-common/dist/crypto/JoseHeader.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/crypto/JoseHeader.mjs
 var JoseHeader = class _JoseHeader {
   constructor(options, correlationId) {
     if (typeof options.alg !== "string" || !options.alg) {
@@ -32734,7 +32820,7 @@ var JoseHeader = class _JoseHeader {
   }
 };
 
-// node_modules/@azure/msal-common/dist/crypto/PopTokenGenerator.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/crypto/PopTokenGenerator.mjs
 var KeyLocation = {
   SW: "sw"
 };
@@ -32823,7 +32909,15 @@ var PopTokenGenerator = class {
   }
 };
 
-// node_modules/@azure/msal-common/dist/crypto/DpopProofGenerator.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/crypto/DpopNonceUtils.mjs
+function validateDpopNonce(nonce, correlationId = "") {
+  if (typeof nonce !== "string" || nonce.length === 0) {
+    throw createClientConfigurationError(invalidDpopNonce, correlationId);
+  }
+  return nonce;
+}
+
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/crypto/DpopProofGenerator.mjs
 var DPOP_HTM_REGEX = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 var DPOP_TOKEN_BINDING_KEY_TYPE = "dpop";
 var DPOP_JWT_HEADER_ALGORITHM = JsonWebTokenAlgorithms.ES256;
@@ -32853,10 +32947,11 @@ function normalizeHtu(url, correlationId) {
   parsedUrl.hash = "";
   return parsedUrl.href;
 }
-function validateDpopNonce(nonce, correlationId) {
-  if (nonce !== void 0 && nonce.trim().length === 0) {
-    throw createClientConfigurationError(invalidDpopNonce, correlationId);
-  }
+function normalizeDpopResourceRequestContext(context3, correlationId = "") {
+  return {
+    htm: normalizeHtm(context3.htm, correlationId),
+    htu: normalizeHtu(context3.htu, correlationId)
+  };
 }
 var DpopProofGenerator = class {
   constructor(cryptoUtils, tokenBindingKeyManager) {
@@ -32881,7 +32976,6 @@ var DpopProofGenerator = class {
    * - jti is a fresh CSPRNG-backed unique identifier for every proof.
    */
   buildTokenProofClaims(params, correlationId = "") {
-    validateDpopNonce(params.nonce, correlationId);
     const claims = {
       jti: this.cryptoUtils.createNewGuid(),
       htm: "POST",
@@ -32889,7 +32983,7 @@ var DpopProofGenerator = class {
       iat: nowSeconds()
     };
     if (params.nonce !== void 0) {
-      claims.nonce = params.nonce;
+      claims.nonce = validateDpopNonce(params.nonce, correlationId);
     }
     return claims;
   }
@@ -32907,16 +33001,16 @@ var DpopProofGenerator = class {
    * - jti is a fresh CSPRNG-backed unique identifier for every proof.
    */
   buildResourceProofClaims(params, correlationId = "") {
-    validateDpopNonce(params.nonce, correlationId);
+    const resourceContext = normalizeDpopResourceRequestContext(params, correlationId);
     const claims = {
       jti: this.cryptoUtils.createNewGuid(),
-      htm: normalizeHtm(params.htm, correlationId),
-      htu: normalizeHtu(params.htu, correlationId),
+      htm: resourceContext.htm,
+      htu: resourceContext.htu,
       ath: params.ath,
       iat: nowSeconds()
     };
     if (params.nonce !== void 0) {
-      claims.nonce = params.nonce;
+      claims.nonce = validateDpopNonce(params.nonce, correlationId);
     }
     return claims;
   }
@@ -32942,21 +33036,8 @@ var DpopProofGenerator = class {
   }
 };
 
-// node_modules/@azure/msal-common/dist/error/InteractionRequiredAuthErrorCodes.mjs
-var InteractionRequiredAuthErrorCodes_exports = {};
-__export(InteractionRequiredAuthErrorCodes_exports, {
-  badToken: () => badToken,
-  consentRequired: () => consentRequired,
-  interactionRequired: () => interactionRequired,
-  interruptedUser: () => interruptedUser,
-  loginRequired: () => loginRequired,
-  nativeAccountUnavailable: () => nativeAccountUnavailable,
-  noTokensFound: () => noTokensFound,
-  refreshTokenExpired: () => refreshTokenExpired,
-  uiNotAllowed: () => uiNotAllowed
-});
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/InteractionRequiredAuthErrorCodes.mjs
 var noTokensFound = "no_tokens_found";
-var nativeAccountUnavailable = "native_account_unavailable";
 var refreshTokenExpired = "refresh_token_expired";
 var uiNotAllowed = "ui_not_allowed";
 var interactionRequired = "interaction_required";
@@ -32965,7 +33046,7 @@ var loginRequired = "login_required";
 var badToken = "bad_token";
 var interruptedUser = "interrupted_user";
 
-// node_modules/@azure/msal-common/dist/error/InteractionRequiredAuthError.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/InteractionRequiredAuthError.mjs
 var InteractionRequiredServerErrorMessage = [
   interactionRequired,
   consentRequired,
@@ -33007,7 +33088,7 @@ function createInteractionRequiredAuthError(errorCode2, correlationId, errorMess
   return new InteractionRequiredAuthError(errorCode2, correlationId, errorMessage);
 }
 
-// node_modules/@azure/msal-common/dist/error/ServerError.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/ServerError.mjs
 var ServerError = class _ServerError extends AuthError {
   constructor(errorCode2, correlationId, errorMessage, subError, errorNo, status) {
     super(errorCode2, correlationId, errorMessage, subError);
@@ -33018,7 +33099,30 @@ var ServerError = class _ServerError extends AuthError {
   }
 };
 
-// node_modules/@azure/msal-common/dist/utils/ProtocolUtils.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/utils/ProtocolUtils.mjs
+var ProtocolUtils_exports = {};
+__export(ProtocolUtils_exports, {
+  generateLibraryState: () => generateLibraryState,
+  parseRequestState: () => parseRequestState,
+  setRequestState: () => setRequestState
+});
+function setRequestState(cryptoObj, userState, meta, correlationId) {
+  const libraryState = generateLibraryState(cryptoObj, correlationId, meta);
+  return userState ? `${libraryState}${RESOURCE_DELIM}${userState}` : libraryState;
+}
+function generateLibraryState(cryptoObj, correlationId, meta) {
+  if (!cryptoObj) {
+    throw createClientAuthError(noCryptoObject, correlationId);
+  }
+  const stateObj = {
+    id: cryptoObj.createNewGuid()
+  };
+  if (meta) {
+    stateObj.meta = meta;
+  }
+  const stateString = JSON.stringify(stateObj);
+  return cryptoObj.base64Encode(stateString);
+}
 function parseRequestState(base64Decode, state3, correlationId) {
   if (!base64Decode) {
     throw createClientAuthError(noCryptoObject, correlationId);
@@ -33041,9 +33145,16 @@ function parseRequestState(base64Decode, state3, correlationId) {
   }
 }
 
-// node_modules/@azure/msal-common/dist/response/ResponseHandler.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/response/ResponseHandler.mjs
+var dpopKeyIdByAuthenticationResult = /* @__PURE__ */ new WeakMap();
+function getDpopNonceForRequest(dpopNonceProvider, request) {
+  if (!request.resourceRequestUri || !dpopNonceProvider) {
+    return void 0;
+  }
+  return dpopNonceProvider.getDpopNonce(request.resourceRequestUri, request.correlationId);
+}
 var ResponseHandler = class _ResponseHandler {
-  constructor(clientId, cacheStorage, cryptoObj, logger27, performanceClient, serializableCache, persistencePlugin, tokenBindingKeyManager = DEFAULT_TOKEN_BINDING_KEY_MANAGER) {
+  constructor(clientId, cacheStorage, cryptoObj, logger27, performanceClient, serializableCache, persistencePlugin, tokenBindingKeyManager = DEFAULT_TOKEN_BINDING_KEY_MANAGER, dpopNonceProvider) {
     this.clientId = clientId;
     this.cacheStorage = cacheStorage;
     this.cryptoObj = cryptoObj;
@@ -33052,6 +33163,7 @@ var ResponseHandler = class _ResponseHandler {
     this.performanceClient = performanceClient;
     this.serializableCache = serializableCache;
     this.persistencePlugin = persistencePlugin;
+    this.dpopNonceProvider = dpopNonceProvider;
   }
   /**
    * Function which validates server authorization token response.
@@ -33141,7 +33253,8 @@ ${serverError}`, correlationId);
             idTokenClaims,
             requestState: requestStateObj,
             requestId: serverRequestId,
-            tokenBindingKeyManager: this.tokenBindingKeyManager
+            tokenBindingKeyManager: this.tokenBindingKeyManager,
+            dpopNonceProvider: this.dpopNonceProvider
           });
         }
       }
@@ -33157,7 +33270,8 @@ ${serverError}`, correlationId);
       requestState: requestStateObj,
       serverTokenResponse,
       requestId: serverRequestId,
-      tokenBindingKeyManager: this.tokenBindingKeyManager
+      tokenBindingKeyManager: this.tokenBindingKeyManager,
+      dpopNonceProvider: this.dpopNonceProvider
     });
   }
   /**
@@ -33245,7 +33359,7 @@ ${serverError}`, correlationId);
    * @param stateString
    */
   static async generateAuthenticationResult(cryptoObj, authority, cacheRecord, fromTokenCache, request, performanceClient, options = {}) {
-    const { idTokenClaims, requestState, serverTokenResponse, requestId, tokenBindingKeyManager = DEFAULT_TOKEN_BINDING_KEY_MANAGER } = options;
+    const { idTokenClaims, requestState, serverTokenResponse, requestId, tokenBindingKeyManager = DEFAULT_TOKEN_BINDING_KEY_MANAGER, dpopNonceProvider } = options;
     let accessToken = "";
     let responseScopes = [];
     let expiresOn = null;
@@ -33253,8 +33367,10 @@ ${serverError}`, correlationId);
     let refreshOn;
     let familyId = "";
     let dpopProof;
+    const cachedAccessTokenType = cacheRecord.accessToken?.tokenType || "";
+    const isDpopAccessToken = cachedAccessTokenType.toLowerCase() === AuthenticationScheme.DPOP.toLowerCase();
+    const resultTokenType = isDpopAccessToken ? AuthenticationScheme.DPOP : cachedAccessTokenType;
     if (cacheRecord.accessToken) {
-      const accessTokenType = cacheRecord.accessToken.tokenType?.toLowerCase();
       if (cacheRecord.accessToken.tokenType === AuthenticationScheme.POP && !request.popKid) {
         const popTokenGenerator = new PopTokenGenerator(cryptoObj, tokenBindingKeyManager, performanceClient);
         const { secret, keyId } = cacheRecord.accessToken;
@@ -33265,14 +33381,17 @@ ${serverError}`, correlationId);
       } else {
         accessToken = cacheRecord.accessToken.secret;
       }
-      if (accessTokenType === AuthenticationScheme.DPOP.toLowerCase()) {
+      if (isDpopAccessToken) {
         if (!cacheRecord.accessToken.keyId) {
           throw createClientAuthError(keyIdMissing, request.correlationId);
         }
         const dpopProofGenerator = new DpopProofGenerator(cryptoObj, tokenBindingKeyManager);
+        const dpopNonce = getDpopNonceForRequest(dpopNonceProvider, request);
+        performanceClient?.addFields({ dpopNonceAppliedToProof: Boolean(dpopNonce) }, request.correlationId);
         dpopProof = await dpopProofGenerator.generateResourceProof({
           htu: request.resourceRequestUri,
           htm: request.resourceRequestMethod,
+          nonce: dpopNonce,
           accessToken: cacheRecord.accessToken.secret
         }, cacheRecord.accessToken.keyId, request.correlationId);
       }
@@ -33309,7 +33428,7 @@ ${serverError}`, correlationId);
       idTokenClaims,
       cacheRecord.idToken?.secret
     ) : null;
-    return {
+    const authenticationResult = {
       authority: authority.canonicalAuthority,
       uniqueId: uid,
       tenantId: tid,
@@ -33326,13 +33445,49 @@ ${serverError}`, correlationId);
       correlationId: request.correlationId,
       requestId: requestId || "",
       familyId,
-      tokenType: cacheRecord.accessToken?.tokenType?.toLowerCase() === AuthenticationScheme.DPOP.toLowerCase() ? AuthenticationScheme.DPOP : cacheRecord.accessToken?.tokenType || "",
+      tokenType: resultTokenType,
       state: requestState ? requestState.userRequestState : "",
       cloudGraphHostName: cacheRecord.account?.cloudGraphHostName || "",
       msGraphHost: cacheRecord.account?.msGraphHost || "",
       code: serverTokenResponse?.spa_code,
       fromPlatformBroker: false
     };
+    if (isDpopAccessToken && cacheRecord.accessToken?.keyId) {
+      _ResponseHandler.setDpopKeyId(authenticationResult, cacheRecord.accessToken.keyId);
+    }
+    return authenticationResult;
+  }
+  /**
+   * Retains an MSAL-owned DPoP key for fresh proofs on deduplicated calls.
+   * @internal
+   */
+  static setDpopKeyId(authenticationResult, keyId) {
+    dpopKeyIdByAuthenticationResult.set(authenticationResult, keyId);
+  }
+  /**
+   * Returns whether MSAL can generate another proof for this result.
+   * @internal
+   */
+  static hasDpopKeyId(authenticationResult) {
+    return dpopKeyIdByAuthenticationResult.has(authenticationResult);
+  }
+  /**
+   * Generates a fresh resource proof for a previously constructed DPoP result.
+   * @internal
+   */
+  static async generateDpopResourceProof(cryptoObj, authenticationResult, request, performanceClient, options = {}) {
+    const keyId = dpopKeyIdByAuthenticationResult.get(authenticationResult);
+    if (!keyId) {
+      throw createClientAuthError(keyIdMissing, request.correlationId);
+    }
+    const dpopNonce = getDpopNonceForRequest(options.dpopNonceProvider, request);
+    performanceClient.addFields({ dpopNonceAppliedToProof: Boolean(dpopNonce) }, request.correlationId);
+    return new DpopProofGenerator(cryptoObj, options.tokenBindingKeyManager ?? DEFAULT_TOKEN_BINDING_KEY_MANAGER).generateResourceProof({
+      htu: request.resourceRequestUri,
+      htm: request.resourceRequestMethod,
+      nonce: dpopNonce,
+      accessToken: authenticationResult.accessToken
+    }, keyId, request.correlationId);
   }
 };
 function buildAccountToCache(cacheStorage, authority, homeAccountId, base64Decode, correlationId, idTokenClaims, clientInfo, environment, claimsTenantId, authCodePayload, nativeAccountId, logger27, performanceClient) {
@@ -33365,13 +33520,13 @@ function buildAccountToCache(cacheStorage, authority, homeAccountId, base64Decod
   return baseAccount;
 }
 
-// node_modules/@azure/msal-common/dist/account/CcsCredential.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/account/CcsCredential.mjs
 var CcsCredentialType = {
   HOME_ACCOUNT_ID: "home_account_id",
   UPN: "UPN"
 };
 
-// node_modules/@azure/msal-common/dist/utils/ClientAssertionUtils.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/utils/ClientAssertionUtils.mjs
 async function getClientAssertion(clientAssertion, clientId, tokenEndpoint, fmiPath) {
   if (typeof clientAssertion === "string") {
     return clientAssertion;
@@ -33385,7 +33540,7 @@ async function getClientAssertion(clientAssertion, clientId, tokenEndpoint, fmiP
   }
 }
 
-// node_modules/@azure/msal-common/dist/network/RequestThumbprint.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/network/RequestThumbprint.mjs
 function getRequestThumbprint(clientId, request, homeAccountId) {
   return {
     clientId,
@@ -33404,7 +33559,7 @@ function getRequestThumbprint(clientId, request, homeAccountId) {
   };
 }
 
-// node_modules/@azure/msal-common/dist/protocol/Token.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/protocol/Token.mjs
 var Token_exports = {};
 __export(Token_exports, {
   addDpopTokenProofHeader: () => addDpopTokenProofHeader,
@@ -33414,7 +33569,7 @@ __export(Token_exports, {
   sendPostRequest: () => sendPostRequest
 });
 
-// node_modules/@azure/msal-common/dist/network/ThrottlingUtils.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/network/ThrottlingUtils.mjs
 var ThrottlingUtils = class _ThrottlingUtils {
   /**
    * Prepares a RequestThumbprint to be stored as a key.
@@ -33443,12 +33598,13 @@ var ThrottlingUtils = class _ThrottlingUtils {
    * Performs necessary throttling checks after a network request.
    * @param cacheManager
    * @param thumbprint
-   * @param response
+   * @param response - Token response with case-insensitive header names.
    */
   static postProcess(cacheManager, thumbprint, response, correlationId) {
-    if (_ThrottlingUtils.checkResponseStatus(response) || _ThrottlingUtils.checkResponseForRetryAfter(response)) {
+    const retryAfter = getRetryAfterHeader(response);
+    if (_ThrottlingUtils.checkResponseStatus(response) || retryAfter !== void 0) {
       const thumbprintValue = {
-        throttleTime: _ThrottlingUtils.calculateThrottleTime(parseInt(response.headers[HeaderNames.RETRY_AFTER])),
+        throttleTime: _ThrottlingUtils.calculateThrottleTime(parseInt(retryAfter || "")),
         error: response.body.error,
         errorCodes: response.body.error_codes,
         errorMessage: response.body.error_description,
@@ -33466,13 +33622,10 @@ var ThrottlingUtils = class _ThrottlingUtils {
   }
   /**
    * Checks a NetworkResponse object's RetryAfter header
-   * @param response
+   * @param response - Token response with case-insensitive header names.
    */
   static checkResponseForRetryAfter(response) {
-    if (response.headers) {
-      return response.headers.hasOwnProperty(HeaderNames.RETRY_AFTER) && (response.status < 200 || response.status >= 300);
-    }
-    return false;
+    return getRetryAfterHeader(response) !== void 0;
   }
   /**
    * Calculates the Unix-time value for a throttle to expire given throttleTime in seconds.
@@ -33489,8 +33642,14 @@ var ThrottlingUtils = class _ThrottlingUtils {
     cacheManager.removeItem(key, request.correlationId);
   }
 };
+function getRetryAfterHeader(response) {
+  if ((response.status < 200 || response.status >= 300) && response.headers) {
+    return getResponseHeader(response.headers, HeaderNames.RETRY_AFTER);
+  }
+  return void 0;
+}
 
-// node_modules/@azure/msal-common/dist/error/NetworkError.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/error/NetworkError.mjs
 var NetworkError = class _NetworkError extends AuthError {
   constructor(error2, httpStatus, responseHeaders) {
     super(error2.errorCode, error2.correlationId, error2.errorMessage, error2.subError);
@@ -33506,7 +33665,7 @@ function createNetworkError(error2, httpStatus, responseHeaders, additionalError
   return new NetworkError(error2, httpStatus, responseHeaders);
 }
 
-// node_modules/@azure/msal-common/dist/protocol/Token.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/protocol/Token.mjs
 function createTokenRequestHeaders(logger27, preventCorsPreflight, ccsCred) {
   const headers = {};
   headers[HeaderNames.CONTENT_TYPE] = URL_FORM_CONTENT_TYPE;
@@ -33564,7 +33723,8 @@ async function sendPostRequest(thumbprint, tokenEndpoint, options, correlationId
   let response;
   try {
     response = await invokeAsync(networkClient.sendPostRequestAsync.bind(networkClient), NetworkClientSendPostRequestAsync, logger27, performanceClient, correlationId)(tokenEndpoint, { ...options, correlationId, performanceClient });
-    const responseHeaders = response.headers || {};
+    const responseHeaders = normalizeResponseHeaders(response.headers || {});
+    response = { ...response, headers: responseHeaders };
     performanceClient?.addFields({
       refreshTokenSize: response.body.refresh_token?.length || 0,
       httpVerToken: responseHeaders[HeaderNames.X_MS_HTTP_VERSION] || "",
@@ -33572,13 +33732,13 @@ async function sendPostRequest(thumbprint, tokenEndpoint, options, correlationId
     }, correlationId);
   } catch (e) {
     if (e instanceof NetworkError) {
-      const responseHeaders = e.responseHeaders;
+      const responseHeaders = e.responseHeaders ? normalizeResponseHeaders(e.responseHeaders) : void 0;
       if (responseHeaders) {
         performanceClient?.addFields({
           httpVerToken: responseHeaders[HeaderNames.X_MS_HTTP_VERSION] || "",
           requestId: responseHeaders[HeaderNames.X_MS_REQUEST_ID] || "",
-          contentTypeHeader: responseHeaders[HeaderNames.CONTENT_TYPE] || void 0,
-          contentLengthHeader: responseHeaders[HeaderNames.CONTENT_LENGTH] || void 0,
+          contentTypeHeader: getResponseHeader(responseHeaders, HeaderNames.CONTENT_TYPE) || void 0,
+          contentLengthHeader: getResponseHeader(responseHeaders, HeaderNames.CONTENT_LENGTH) || void 0,
           httpStatus: e.httpStatus
         }, correlationId);
       }
@@ -33594,7 +33754,7 @@ async function sendPostRequest(thumbprint, tokenEndpoint, options, correlationId
   return response;
 }
 
-// node_modules/@azure/msal-common/dist/client/AuthorizationCodeClient.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/client/AuthorizationCodeClient.mjs
 var AuthorizationCodeClient = class {
   constructor(configuration, performanceClient) {
     this.includeRedirectUri = true;
@@ -33617,13 +33777,13 @@ var AuthorizationCodeClient = class {
     if (!request.code) {
       throw createClientAuthError(requestCannotBeMade, request.correlationId);
     }
-    if (authCodePayload && authCodePayload.cloud_instance_host_name) {
+    if (this.config.authOptions.instanceAware === true && authCodePayload?.cloud_instance_host_name) {
       await invokeAsync(this.updateTokenEndpointAuthority.bind(this), UpdateTokenEndpointAuthority, this.logger, this.performanceClient, request.correlationId)(authCodePayload.cloud_instance_host_name, request.correlationId);
     }
     const reqTimestamp = nowSeconds();
     const response = await invokeAsync(this.executeTokenRequest.bind(this), AuthClientExecuteTokenRequest, this.logger, this.performanceClient, request.correlationId)(this.authority, request, this.serverTelemetryManager);
     const requestId = response.headers?.[HeaderNames.X_MS_REQUEST_ID];
-    const responseHandler = new ResponseHandler(this.config.authOptions.clientId, this.cacheManager, this.cryptoUtils, this.logger, this.performanceClient, this.config.serializableCache, this.config.persistencePlugin, this.config.tokenBindingKeyManager);
+    const responseHandler = new ResponseHandler(this.config.authOptions.clientId, this.cacheManager, this.cryptoUtils, this.logger, this.performanceClient, this.config.serializableCache, this.config.persistencePlugin, this.config.tokenBindingKeyManager, this.config.dpopNonceProvider);
     responseHandler.validateTokenResponse(response.body, request.correlationId);
     return invokeAsync(responseHandler.handleServerTokenResponse.bind(responseHandler), HandleServerTokenResponse, this.logger, this.performanceClient, request.correlationId)(response.body, this.authority, reqTimestamp, request, apiId, authCodePayload, void 0, void 0, void 0, requestId);
   }
@@ -33789,6 +33949,9 @@ var AuthorizationCodeClient = class {
     if (request.logoutHint) {
       addLogoutHint(parameters, request.logoutHint);
     }
+    if (request.popupOriginCheckDone) {
+      addPopupOriginCheckDone(parameters);
+    }
     if (request.extraQueryParameters) {
       addExtraParameters(parameters, request.extraQueryParameters);
     }
@@ -33809,7 +33972,7 @@ var AuthorizationCodeClient = class {
   }
 };
 
-// node_modules/@azure/msal-common/dist/protocol/Authorize.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/protocol/Authorize.mjs
 var Authorize_exports = {};
 __export(Authorize_exports, {
   getAuthorizationCodePayload: () => getAuthorizationCodePayload,
@@ -33910,6 +34073,9 @@ function getStandardAuthorizeRequestParameters(authOptions, request, logger27, p
   if (authOptions.instanceAware && (!request.extraQueryParameters || !Object.keys(request.extraQueryParameters).includes(INSTANCE_AWARE))) {
     addInstanceAware(parameters);
   }
+  if (request.popupOriginCheckDone) {
+    addPopupOriginCheckDone(parameters);
+  }
   return parameters;
 }
 function getAuthorizeUrl(authority, requestParameters) {
@@ -33932,12 +34098,12 @@ function validateAuthorizationResponse(serverResponse, requestState, correlation
   try {
     decodedServerResponseState = decodeURIComponent(serverResponse.state);
   } catch (e) {
-    throw createClientAuthError(invalidState, correlationId, serverResponse.state);
+    throw createClientAuthError(invalidState, correlationId);
   }
   try {
     decodedRequestState = decodeURIComponent(requestState);
   } catch (e) {
-    throw createClientAuthError(invalidState, correlationId, serverResponse.state);
+    throw createClientAuthError(invalidState, correlationId);
   }
   if (decodedServerResponseState !== decodedRequestState) {
     throw createClientAuthError(stateMismatch, correlationId);
@@ -33962,7 +34128,7 @@ function extractLoginHint(account) {
   return account.loginHint || account.idTokenClaims?.login_hint || null;
 }
 
-// node_modules/@azure/msal-common/dist/client/RefreshTokenClient.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/client/RefreshTokenClient.mjs
 var DEFAULT_REFRESH_TOKEN_EXPIRATION_OFFSET_SECONDS = 300;
 var RefreshTokenClient = class {
   constructor(configuration, performanceClient) {
@@ -33979,7 +34145,7 @@ var RefreshTokenClient = class {
     const reqTimestamp = nowSeconds();
     const response = await invokeAsync(this.executeTokenRequest.bind(this), RefreshTokenClientExecuteTokenRequest, this.logger, this.performanceClient, request.correlationId)(request, this.authority);
     const requestId = response.headers?.[HeaderNames.X_MS_REQUEST_ID];
-    const responseHandler = new ResponseHandler(this.config.authOptions.clientId, this.cacheManager, this.cryptoUtils, this.logger, this.performanceClient, this.config.serializableCache, this.config.persistencePlugin, this.config.tokenBindingKeyManager);
+    const responseHandler = new ResponseHandler(this.config.authOptions.clientId, this.cacheManager, this.cryptoUtils, this.logger, this.performanceClient, this.config.serializableCache, this.config.persistencePlugin, this.config.tokenBindingKeyManager, this.config.dpopNonceProvider);
     responseHandler.validateTokenResponse(response.body, request.correlationId);
     return invokeAsync(responseHandler.handleServerTokenResponse.bind(responseHandler), HandleServerTokenResponse, this.logger, this.performanceClient, request.correlationId)(response.body, this.authority, reqTimestamp, request, apiId, void 0, void 0, true, request.forceCache, requestId);
   }
@@ -34080,6 +34246,7 @@ var RefreshTokenClient = class {
       addRedirectUri(parameters, request.redirectUri);
     }
     addScopes(parameters, request.scopes, request.correlationId, true, this.config.authOptions.authority.options.OIDCOptions?.defaultScopes);
+    addResource(parameters, request.resource);
     addGrantType(parameters, GrantType.REFRESH_TOKEN_GRANT);
     addClientInfo(parameters);
     addLibraryInfo(parameters, this.config.libraryInfo);
@@ -34149,7 +34316,7 @@ var RefreshTokenClient = class {
   }
 };
 
-// node_modules/@azure/msal-common/dist/telemetry/server/ServerTelemetryManager.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/telemetry/server/ServerTelemetryManager.mjs
 var skuGroupSeparator = ",";
 var skuValueSeparator = "|";
 function makeExtraSkuString(params) {
@@ -34378,7 +34545,7 @@ var ServerTelemetryManager = class _ServerTelemetryManager {
   }
 };
 
-// node_modules/@azure/msal-common/dist/client/SilentFlowClient.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/client/SilentFlowClient.mjs
 var SilentFlowClient = class {
   constructor(configuration, performanceClient) {
     this.config = buildClientConfiguration(configuration);
@@ -34472,12 +34639,13 @@ var SilentFlowClient = class {
     }
     return ResponseHandler.generateAuthenticationResult(this.cryptoUtils, this.authority, cacheRecord, true, request, this.performanceClient, {
       idTokenClaims,
-      tokenBindingKeyManager: this.config.tokenBindingKeyManager
+      tokenBindingKeyManager: this.config.tokenBindingKeyManager,
+      dpopNonceProvider: this.config.dpopNonceProvider
     });
   }
 };
 
-// node_modules/@azure/msal-common/dist/request/BaseAuthRequest.mjs
+// node_modules/@azure/msal-node/node_modules/@azure/msal-common/dist/request/BaseAuthRequest.mjs
 function enforceResourceParameter(isMcp, request) {
   if (!isMcp) {
     return;
@@ -34995,6 +35163,10 @@ var NodeAuthErrorMessage = {
     code: "loopback_server_timeout",
     desc: "Timed out waiting for auth code listener to be registered."
   },
+  loopbackServerQueryResponseNotSupported: {
+    code: "loopback_server_query_response_not_supported",
+    desc: "The loopback server received an OAuth response in the URL. Interactive authentication requires form_post."
+  },
   stateNotFoundError: {
     code: "state_not_found",
     desc: "State not found. Please verify that the request originated from msal."
@@ -35006,6 +35178,10 @@ var NodeAuthErrorMessage = {
   redirectUriNotSupported: {
     code: "redirect_uri_not_supported",
     desc: "RedirectUri is not supported in this scenario. Please remove redirectUri from the request."
+  },
+  unsupportedCcaInstanceAware: {
+    code: "unsupported_cca_instance_aware",
+    desc: "Instance-aware configuration is not supported by ConfidentialClientApplication."
   }
 };
 var NodeAuthError = class _NodeAuthError extends AuthError {
@@ -35050,6 +35226,12 @@ var NodeAuthError = class _NodeAuthError extends AuthError {
     return new _NodeAuthError(NodeAuthErrorMessage.loopbackServerTimeout.code, correlationId, `${NodeAuthErrorMessage.loopbackServerTimeout.desc}`);
   }
   /**
+   * Creates an error thrown if the loopback server receives an OAuth response in a query string.
+   */
+  static createLoopbackServerQueryResponseNotSupportedError() {
+    return new _NodeAuthError(NodeAuthErrorMessage.loopbackServerQueryResponseNotSupported.code, "", NodeAuthErrorMessage.loopbackServerQueryResponseNotSupported.desc);
+  }
+  /**
    * Creates an error thrown when the state is not present.
    */
   static createStateNotFoundError(correlationId = "") {
@@ -35066,6 +35248,12 @@ var NodeAuthError = class _NodeAuthError extends AuthError {
    */
   static createRedirectUriNotSupportedError(correlationId = "") {
     return new _NodeAuthError(NodeAuthErrorMessage.redirectUriNotSupported.code, correlationId, NodeAuthErrorMessage.redirectUriNotSupported.desc);
+  }
+  /**
+   * Creates an error thrown when instance-aware behavior is requested for a confidential client.
+   */
+  static createUnsupportedCcaInstanceAwareError(correlationId = "") {
+    return new _NodeAuthError(NodeAuthErrorMessage.unsupportedCcaInstanceAware.code, correlationId, NodeAuthErrorMessage.unsupportedCcaInstanceAware.desc);
   }
 };
 
@@ -36161,7 +36349,7 @@ var ClientAssertion = class _ClientAssertion {
 
 // node_modules/@azure/msal-node/dist/packageMetadata.mjs
 var name2 = "@azure/msal-node";
-var version2 = "6.0.1";
+var version2 = "7.2.4";
 
 // node_modules/@azure/msal-node/dist/client/BaseClient.mjs
 var BaseClient = class {
@@ -36318,6 +36506,89 @@ function getAuthCodeRequestUrl(config, authority, request, logger27) {
   return Authorize_exports.getAuthorizeUrl(authority, parameters);
 }
 
+// node_modules/@azure/msal-node/dist/client/SilentRequestCoalescer.mjs
+var activeSilentTokenRequests = /* @__PURE__ */ new WeakMap();
+function acquireTokenSilentDeduped(owner, logger27, silentRequestKey, correlationId, acquireToken) {
+  const existingRequests = activeSilentTokenRequests.get(owner);
+  const activeRequests = existingRequests || /* @__PURE__ */ new Map();
+  if (!existingRequests) {
+    activeSilentTokenRequests.set(owner, activeRequests);
+  }
+  const inProgressRequest = activeRequests.get(silentRequestKey);
+  if (inProgressRequest) {
+    logger27.verbose("acquireTokenSilent has been called previously, returning the result from the first call", correlationId);
+    return applyCallerCorrelationIdToResult(inProgressRequest, correlationId);
+  }
+  logger27.verbose("acquireTokenSilent called for the first time, storing active request", correlationId);
+  const activeRequest = Promise.resolve().then(acquireToken).finally(() => {
+    activeRequests.delete(silentRequestKey);
+    if (activeRequests.size === 0) {
+      activeSilentTokenRequests.delete(owner);
+    }
+  });
+  activeRequests.set(silentRequestKey, activeRequest);
+  return applyCallerCorrelationIdToResult(activeRequest, correlationId);
+}
+function getSilentRequestKey(input) {
+  const { request } = input;
+  const authority = input.requestType === "native" ? request.authority : input.authority;
+  const commonKeyFields = {
+    requestType: input.requestType,
+    clientId: input.requestType === "native" ? input.request.clientId : input.clientId,
+    authority,
+    scopes: canonicalizeRequestValues(request.scopes),
+    claims: request.claims,
+    authenticationScheme: request.authenticationScheme,
+    resourceRequestMethod: request.resourceRequestMethod,
+    resourceRequestUri: request.resourceRequestUri,
+    forceRefresh: request.forceRefresh,
+    redirectUri: request.redirectUri || "",
+    resource: request.resource,
+    extraParameters: canonicalizeRequestValues(request.extraParameters)
+  };
+  if (input.requestType === "native") {
+    return JSON.stringify({
+      ...commonKeyFields,
+      accountId: input.request.accountId,
+      shrNonce: input.request.shrNonce,
+      extraScopesToConsent: canonicalizeRequestValues(input.request.extraScopesToConsent),
+      loginHint: input.request.loginHint,
+      prompt: input.request.prompt
+    });
+  }
+  const nonNativeRequest = input.request;
+  const thumbprint = getRequestThumbprint(input.clientId, { ...nonNativeRequest, authority }, nonNativeRequest.account.homeAccountId);
+  return JSON.stringify({
+    ...thumbprint,
+    ...commonKeyFields,
+    accountTenantId: nonNativeRequest.account.tenantId,
+    accountEnvironment: nonNativeRequest.account.environment,
+    refreshTokenExpirationOffsetSeconds: nonNativeRequest.refreshTokenExpirationOffsetSeconds,
+    extraQueryParameters: canonicalizeRequestValues(nonNativeRequest.extraQueryParameters),
+    skipBrokerClaims: thumbprint.embeddedClientId || nonNativeRequest.extraParameters?.[AADServerParamKeys_exports.BROKER_CLIENT_ID] ? nonNativeRequest.skipBrokerClaims : void 0
+  });
+}
+function snapshotNativeRequest(request) {
+  return {
+    ...request,
+    scopes: [...request.scopes],
+    extraParameters: request.extraParameters ? { ...request.extraParameters } : void 0,
+    extraScopesToConsent: request.extraScopesToConsent ? [...request.extraScopesToConsent] : void 0
+  };
+}
+function canonicalizeRequestValues(values) {
+  if (Array.isArray(values)) {
+    return Array.from(new Set(values.map((scope) => scope.trim()).filter((scope) => scope.length > 0))).sort();
+  }
+  return values ? Object.keys(values).sort().map((key) => [key, values[key]]) : void 0;
+}
+function applyCallerCorrelationIdToResult(activeRequest, correlationId) {
+  return activeRequest.then((result) => ({
+    ...result,
+    correlationId
+  }));
+}
+
 // node_modules/@azure/msal-node/dist/client/ClientApplication.mjs
 var ClientApplication = class {
   /**
@@ -36362,21 +36633,18 @@ var ClientApplication = class {
    */
   async acquireTokenByCode(request, authCodePayLoad) {
     this.logger.info("acquireTokenByCode called", request.correlationId || "");
-    let validatedAuthCodePayload = authCodePayLoad;
-    if (request.state && validatedAuthCodePayload) {
+    const validatedAuthCodePayload = {
+      code: request.code,
+      nonce: request.nonce
+    };
+    if (authCodePayLoad) {
+      validatedAuthCodePayload.state = authCodePayLoad.state;
+    }
+    if (request.state && authCodePayLoad) {
       this.logger.info("acquireTokenByCode - validating state", request.correlationId || "");
       this.validateState(request.state, validatedAuthCodePayload.state || "", request.correlationId || "");
-      validatedAuthCodePayload = {
-        ...validatedAuthCodePayload,
-        state: ""
-      };
+      validatedAuthCodePayload.state = "";
     }
-    const expectedNonce = request.nonce !== void 0 ? request.nonce : validatedAuthCodePayload?.nonce;
-    validatedAuthCodePayload = {
-      ...validatedAuthCodePayload,
-      code: request.code,
-      nonce: expectedNonce
-    };
     const validRequest = {
       ...request,
       ...await this.initializeBaseRequest(request),
@@ -36431,6 +36699,7 @@ var ClientApplication = class {
    *
    * This API expects the user to provide an account object and looks into the cache to retrieve the token if present.
    * There is also an optional "forceRefresh" boolean the user can send to bypass the cache for access_token and id_token.
+   * Concurrent requests with the same request thumbprint return the same in-progress result.
    * In case the refresh_token is expired or not found, an error is thrown
    * and the guidance is for the user to call any interactive token acquisition API (eg: `acquireTokenByCode()`).
    */
@@ -36440,9 +36709,22 @@ var ClientApplication = class {
       ...await this.initializeBaseRequest(request),
       forceRefresh: request.forceRefresh || false
     };
+    if (!validRequest.account) {
+      return this.acquireTokenSilentAsync(validRequest, request.azureCloudOptions);
+    }
+    const authorityForThumbprint = Authority.generateAuthority(validRequest.authority, request.azureCloudOptions || this.config.auth.azureCloudOptions);
+    const silentRequestKey = getSilentRequestKey({
+      requestType: "non-native",
+      request: validRequest,
+      authority: authorityForThumbprint,
+      clientId: this.config.auth.clientId
+    });
+    return acquireTokenSilentDeduped(this, this.logger, silentRequestKey, validRequest.correlationId, () => this.acquireTokenSilentAsync(validRequest, request.azureCloudOptions));
+  }
+  async acquireTokenSilentAsync(validRequest, azureCloudOptions) {
     const serverTelemetryManager = this.initializeServerTelemetryManager(ApiId.acquireTokenSilent, validRequest.correlationId, validRequest.forceRefresh);
     try {
-      const discoveredAuthority = await this.createAuthority(validRequest.authority, validRequest.correlationId, void 0, request.azureCloudOptions);
+      const discoveredAuthority = await this.createAuthority(validRequest.authority, validRequest.correlationId, void 0, azureCloudOptions);
       const clientConfiguration = await this.buildOauthClientConfiguration(discoveredAuthority, validRequest.correlationId, validRequest.redirectUri || "", serverTelemetryManager);
       const silentFlowClient = new SilentFlowClient(clientConfiguration, new StubPerformanceClient());
       this.logger.verbose("Silent flow client created", validRequest.correlationId);
@@ -36669,13 +36951,17 @@ var LoopbackClient = class {
   }
   /**
    * Spins up a loopback server which returns the server response when the localhost redirectUri is hit
+   * @param expectedState - State sent in the authorization request
    * @param successTemplate
    * @param errorTemplate
    * @returns
    */
-  async listenForAuthCode(successTemplate, errorTemplate) {
+  async listenForAuthCode(expectedState, successTemplate, errorTemplate) {
     if (this.server) {
       throw NodeAuthError.createLoopbackServerAlreadyExistsError();
+    }
+    if (!expectedState) {
+      throw NodeAuthError.createStateNotFoundError("");
     }
     return new Promise((resolve, reject) => {
       this.server = http2.createServer((req, res) => {
@@ -36694,7 +36980,7 @@ var LoopbackClient = class {
           return;
         } else if (url === Constants_exports.FORWARD_SLASH) {
           if (method === "POST") {
-            this.handlePostRequest(req, res, resolve, successTemplate, errorTemplate);
+            this.handlePostRequest(req, res, resolve, expectedState, successTemplate, errorTemplate);
             return;
           }
           res.end(successTemplate || "Auth code was successfully acquired. You can close this window now.");
@@ -36709,16 +36995,14 @@ var LoopbackClient = class {
             res.end();
             return;
           }
-          if (authCodeResponse.code) {
-            res.writeHead(Constants_exports.HTTP_REDIRECT, {
-              location: redirectUri
-            });
-            res.end();
+          if (!this.isExpectedState(parsedUrl.searchParams, expectedState)) {
+            res.writeHead(400);
+            res.end("Invalid authorization response state.");
+            return;
           }
-          if (authCodeResponse.error) {
-            res.end(errorTemplate || `Error occurred: ${authCodeResponse.error}`);
-          }
-          resolve(authCodeResponse);
+          res.writeHead(400);
+          res.end("OAuth responses must use form_post and cannot be returned in the URL.");
+          reject(NodeAuthError.createLoopbackServerQueryResponseNotSupportedError());
         } else {
           res.writeHead(200);
           res.end();
@@ -36738,7 +37022,7 @@ var LoopbackClient = class {
   /**
    * Handles POST requests for form_post response mode
    */
-  handlePostRequest(req, res, resolve, successTemplate, errorTemplate) {
+  handlePostRequest(req, res, resolve, expectedState, successTemplate, errorTemplate) {
     const contentType = req.headers["content-type"]?.split(";")[0]?.trim();
     if (contentType !== "application/x-www-form-urlencoded") {
       res.writeHead(415);
@@ -36762,6 +37046,11 @@ var LoopbackClient = class {
         res.end();
         return;
       }
+      if (!this.isExpectedState(new URLSearchParams(body), expectedState)) {
+        res.writeHead(400);
+        res.end("Invalid authorization response state.");
+        return;
+      }
       if (authCodeResponse.error) {
         res.writeHead(200);
         res.end(errorTemplate || `Error occurred: ${authCodeResponse.error}`);
@@ -36771,6 +37060,13 @@ var LoopbackClient = class {
       }
       resolve(authCodeResponse);
     });
+  }
+  /**
+   * Requires exactly one state value matching the pending authorization request.
+   */
+  isExpectedState(parameters, expectedState) {
+    const states = parameters.getAll("state");
+    return states.length === 1 && states[0] === expectedState;
   }
   /**
    * Get the port that the loopback server is running on
@@ -37080,14 +37376,15 @@ var PublicClientApplication = class extends ClientApplication {
     }
     const { verifier, challenge } = await this.cryptoProvider.generatePkceCodes();
     const loopbackClient = new LoopbackClient(preferredPort);
-    const responseMode = remainingProperties.responseMode ?? Constants_exports.ResponseMode.FORM_POST;
-    if (responseMode !== Constants_exports.ResponseMode.QUERY && responseMode !== Constants_exports.ResponseMode.FORM_POST) {
+    const responseMode = remainingProperties.responseMode;
+    if (responseMode !== void 0 && responseMode !== Constants_exports.ResponseMode.FORM_POST) {
       throw createClientConfigurationError(ClientConfigurationErrorCodes_exports.invalidResponseMode, correlationId);
     }
+    const state3 = ProtocolUtils_exports.setRequestState(this.cryptoProvider, remainingProperties.state ? this.cryptoProvider.base64Encode(remainingProperties.state) : remainingProperties.state, void 0, correlationId);
     let authCodeResponse = {};
     let authCodeListenerError = null;
     try {
-      const authCodeListener = loopbackClient.listenForAuthCode(successTemplate, errorTemplate).then((response) => {
+      const authCodeListener = loopbackClient.listenForAuthCode(state3, successTemplate, errorTemplate).then((response) => {
         authCodeResponse = response;
       }).catch((e) => {
         authCodeListenerError = e;
@@ -37098,9 +37395,10 @@ var PublicClientApplication = class extends ClientApplication {
         correlationId,
         scopes: request.scopes || Constants_exports.OIDC_DEFAULT_SCOPES,
         redirectUri,
-        responseMode,
+        responseMode: Constants_exports.ResponseMode.FORM_POST,
         codeChallenge: challenge,
-        codeChallengeMethod: Constants_exports.CodeChallengeMethodValues.S256
+        codeChallengeMethod: Constants_exports.CodeChallengeMethodValues.S256,
+        state: state3
       };
       const authCodeUrl = await this.getAuthCodeUrl(validRequest);
       await openBrowser(authCodeUrl);
@@ -37108,6 +37406,7 @@ var PublicClientApplication = class extends ClientApplication {
       if (authCodeListenerError) {
         throw authCodeListenerError;
       }
+      this.validateState(state3, authCodeResponse.state || "", correlationId);
       if (authCodeResponse.error) {
         throw new ServerError(authCodeResponse.error, correlationId, authCodeResponse.error_description, authCodeResponse.suberror);
       } else if (!authCodeResponse.code) {
@@ -37118,7 +37417,8 @@ var PublicClientApplication = class extends ClientApplication {
         code: authCodeResponse.code,
         codeVerifier: verifier,
         clientInfo: clientInfo || "",
-        ...validRequest
+        ...validRequest,
+        state: remainingProperties.state
       };
       return await this.acquireTokenByCode(tokenRequest);
     } finally {
@@ -37135,7 +37435,8 @@ var PublicClientApplication = class extends ClientApplication {
     this.logger.trace("acquireTokenSilent called", correlationId);
     enforceResourceParameter(this.config.auth.isMcp, request);
     if (this.nativeBrokerPlugin) {
-      const brokerRequest = {
+      const nativeBrokerPlugin = this.nativeBrokerPlugin;
+      const brokerRequest = snapshotNativeRequest({
         ...request,
         clientId: this.config.auth.clientId,
         scopes: request.scopes || Constants_exports.OIDC_DEFAULT_SCOPES,
@@ -37149,8 +37450,12 @@ var PublicClientApplication = class extends ClientApplication {
         },
         accountId: request.account.nativeAccountId,
         forceRefresh: request.forceRefresh || false
-      };
-      return this.nativeBrokerPlugin.acquireTokenSilent(brokerRequest);
+      });
+      const silentRequestKey = getSilentRequestKey({
+        requestType: "native",
+        request: brokerRequest
+      });
+      return acquireTokenSilentDeduped(this, this.logger, silentRequestKey, correlationId, () => nativeBrokerPlugin.acquireTokenSilent(brokerRequest));
     }
     if (request.redirectUri) {
       if (!this.config.broker.nativeBrokerPlugin) {
@@ -37755,6 +38060,9 @@ var ConfidentialClientApplication = class extends ClientApplication {
    * @param Configuration - configuration object for the MSAL ConfidentialClientApplication instance
    */
   constructor(configuration) {
+    if ("instanceAware" in configuration.auth && configuration.auth.instanceAware === true) {
+      throw NodeAuthError.createUnsupportedCcaInstanceAwareError();
+    }
     super(configuration);
     const clientSecretNotEmpty = !!this.config.auth.clientSecret;
     const clientAssertionNotEmpty = !!this.config.auth.clientAssertion;
@@ -37784,6 +38092,26 @@ var ConfidentialClientApplication = class extends ClientApplication {
       );
     }
     this.appTokenProvider = void 0;
+  }
+  /**
+   * Creates the URL of the authorization request.
+   */
+  async getAuthCodeUrl(request) {
+    if (request.extraQueryParameters && Object.prototype.hasOwnProperty.call(request.extraQueryParameters, "instance_aware")) {
+      throw NodeAuthError.createUnsupportedCcaInstanceAwareError(request.correlationId);
+    }
+    return super.getAuthCodeUrl(request);
+  }
+  /**
+   * Acquires a token by exchanging an authorization code.
+   */
+  async acquireTokenByCode(request, authCodePayload) {
+    const sanitizedAuthCodePayload = authCodePayload ? {
+      code: request.code,
+      state: authCodePayload.state,
+      nonce: request.nonce
+    } : void 0;
+    return super.acquireTokenByCode(request, sanitizedAuthCodePayload);
   }
   /**
    * This extensibility point only works for the client_credential flow, i.e. acquireTokenByClientCredential and
@@ -39159,41 +39487,6 @@ var ManagedIdentityApplication = class _ManagedIdentityApplication {
   }
 };
 
-// node_modules/@azure/msal-node/dist/cache/distributed/DistributedCachePlugin.mjs
-var DistributedCachePlugin = class {
-  constructor(client, partitionManager) {
-    this.client = client;
-    this.partitionManager = partitionManager;
-  }
-  /**
-   * Deserializes the cache before accessing it
-   * @param cacheContext - TokenCacheContext
-   */
-  async beforeCacheAccess(cacheContext) {
-    const partitionKey = await this.partitionManager.getKey();
-    const cacheData = await this.client.get(partitionKey);
-    cacheContext.tokenCache.deserialize(cacheData);
-  }
-  /**
-   * Serializes the cache after accessing it
-   * @param cacheContext - TokenCacheContext
-   */
-  async afterCacheAccess(cacheContext) {
-    if (cacheContext.cacheHasChanged) {
-      const kvStore = cacheContext.tokenCache.getKVStore();
-      const accountEntities = Object.values(kvStore).filter((value) => AccountEntityUtils_exports.isAccountEntity(value));
-      let partitionKey;
-      if (accountEntities.length > 0) {
-        const accountEntity = accountEntities[0];
-        partitionKey = await this.partitionManager.extractKey(accountEntity);
-      } else {
-        partitionKey = await this.partitionManager.getKey();
-      }
-      await this.client.set(partitionKey, cacheContext.tokenCache.serialize());
-    }
-  }
-};
-
 // node_modules/@azure/msal-node/dist/index.mjs
 var PromptValue2 = Constants_exports.PromptValue;
 var ResponseMode2 = Constants_exports.ResponseMode;
@@ -39235,6 +39528,9 @@ function randomUUID3() {
 }
 
 // node_modules/@typespec/ts-http-runtime/dist/esm/util/bytesEncoding.js
+function uint8ArrayToString(bytes, format) {
+  return Buffer.from(bytes).toString(format);
+}
 function stringToUint8Array(value, format) {
   return Buffer.from(value, format);
 }
@@ -39456,8 +39752,13 @@ function calculateRetryDelay2(retryAttempt, config) {
 function isError2(e) {
   return isError(e);
 }
-var isNode = isNodeLike;
 var isNodeLike2 = isNodeLike;
+function uint8ArrayToString2(bytes, format) {
+  return uint8ArrayToString(bytes, format);
+}
+function stringToUint8Array2(value, format) {
+  return stringToUint8Array(value, format);
+}
 
 // node_modules/@azure/identity/dist/esm/msal/utils.js
 var logger3 = credentialLogger("IdentityUtils");
@@ -39481,13 +39782,6 @@ function ensureValidMsalToken(scopes, msalToken, getTokenOptions) {
     throw error2(`Response had no "accessToken" property.`);
   }
 }
-function getAuthorityHost(options) {
-  let authorityHost = options?.authorityHost;
-  if (!authorityHost && isNodeLike2) {
-    authorityHost = process.env.AZURE_AUTHORITY_HOST;
-  }
-  return authorityHost ?? DefaultAuthorityHost;
-}
 function getAuthority(tenantId, host) {
   if (!host) {
     host = DefaultAuthorityHost;
@@ -39507,21 +39801,21 @@ function getKnownAuthorities(tenantId, authorityHost, disableInstanceDiscovery) 
   }
   return [];
 }
-var defaultLoggerCallback = (credLogger, platform3 = isNode ? "Node" : "Browser") => (level, message, containsPii) => {
+var defaultLoggerCallback = (credLogger, platform3 = isNodeLike2 ? "Node" : "Browser") => (level, message, containsPii) => {
   if (containsPii) {
     return;
   }
   switch (level) {
-    case dist_exports.LogLevel.Error:
+    case LogLevel.Error:
       credLogger.info(`MSAL ${platform3} V2 error: ${message}`);
       return;
-    case dist_exports.LogLevel.Info:
+    case LogLevel.Info:
       credLogger.info(`MSAL ${platform3} V2 info message: ${message}`);
       return;
-    case dist_exports.LogLevel.Verbose:
+    case LogLevel.Verbose:
       credLogger.info(`MSAL ${platform3} V2 verbose message: ${message}`);
       return;
-    case dist_exports.LogLevel.Warning:
+    case LogLevel.Warning:
       credLogger.info(`MSAL ${platform3} V2 warning: ${message}`);
       return;
   }
@@ -39529,15 +39823,15 @@ var defaultLoggerCallback = (credLogger, platform3 = isNode ? "Node" : "Browser"
 function getMSALLogLevel(logLevel) {
   switch (logLevel) {
     case "error":
-      return dist_exports.LogLevel.Error;
+      return LogLevel.Error;
     case "info":
-      return dist_exports.LogLevel.Info;
+      return LogLevel.Info;
     case "verbose":
-      return dist_exports.LogLevel.Verbose;
+      return LogLevel.Verbose;
     case "warning":
-      return dist_exports.LogLevel.Warning;
+      return LogLevel.Warning;
     default:
-      return dist_exports.LogLevel.Info;
+      return LogLevel.Info;
   }
 }
 function handleMsalError(scopes, error2, getTokenOptions) {
@@ -39566,7 +39860,12 @@ function handleMsalError(scopes, error2, getTokenOptions) {
     logger3.info(formatError(scopes, `Error from the native broker: ${error2.message} with status code: ${error2.statusCode}`));
     return error2;
   }
-  return new AuthenticationRequiredError({ scopes, getTokenOptions, message: error2.message });
+  return new AuthenticationRequiredError({
+    scopes,
+    getTokenOptions,
+    message: error2.message,
+    cause: error2
+  });
 }
 function publicToMsal(account) {
   return {
@@ -42178,15 +42477,15 @@ function getRequestUrl(baseUri, operationSpec, operationArguments, fallbackObjec
   let isAbsolutePath = false;
   let requestUrl = replaceAll(baseUri, urlReplacements);
   if (operationSpec.path) {
-    let path3 = replaceAll(operationSpec.path, urlReplacements);
-    if (operationSpec.path === "/{nextLink}" && path3.startsWith("/")) {
-      path3 = path3.substring(1);
+    let path4 = replaceAll(operationSpec.path, urlReplacements);
+    if (operationSpec.path === "/{nextLink}" && path4.startsWith("/")) {
+      path4 = path4.substring(1);
     }
-    if (isAbsoluteUrl(path3)) {
-      requestUrl = path3;
+    if (isAbsoluteUrl(path4)) {
+      requestUrl = path4;
       isAbsolutePath = true;
     } else {
-      requestUrl = appendPath(requestUrl, path3);
+      requestUrl = appendPath(requestUrl, path4);
     }
   }
   const { queryParams, sequenceParams } = calculateQueryParameters(operationSpec, operationArguments, fallbackObject);
@@ -42232,9 +42531,9 @@ function appendPath(url, pathToAppend) {
   }
   const searchStart = pathToAppend.indexOf("?");
   if (searchStart !== -1) {
-    const path3 = pathToAppend.substring(0, searchStart);
+    const path4 = pathToAppend.substring(0, searchStart);
     const search = pathToAppend.substring(searchStart + 1);
-    newPath = newPath + path3;
+    newPath = newPath + path4;
     if (search) {
       parsedUrl.search = parsedUrl.search ? `${parsedUrl.search}&${search}` : search;
     }
@@ -42579,15 +42878,23 @@ function parseRefreshTimestamp(body) {
   }
 }
 
-// node_modules/@azure/identity/dist/esm/client/identityClient.js
-var noCorrelationId = "noCorrelationId";
-function getIdentityClientAuthorityHost(options) {
+// node_modules/@azure/identity/dist/esm/util/authorityHost.js
+function getAuthorityHost(options) {
   let authorityHost = options?.authorityHost;
-  if (isNode) {
-    authorityHost = authorityHost ?? process.env.AZURE_AUTHORITY_HOST;
+  if (!authorityHost && isNodeLike2) {
+    authorityHost = process.env.AZURE_AUTHORITY_HOST;
   }
   return authorityHost ?? DefaultAuthorityHost;
 }
+
+// node_modules/@azure/identity/dist/esm/client/identityClient.js
+var noCorrelationId = "noCorrelationId";
+var HttpStatus = {
+  CLIENT_ERROR_RANGE_START: 400,
+  CLIENT_ERROR_RANGE_END: 499,
+  SERVER_ERROR_RANGE_START: 500,
+  SERVER_ERROR_RANGE_END: 599
+};
 var IdentityClient = class extends ServiceClient {
   authorityHost;
   allowLoggingAccountIdentifiers;
@@ -42598,7 +42905,7 @@ var IdentityClient = class extends ServiceClient {
   constructor(options) {
     const packageDetails = `azsdk-js-identity/${SDK_VERSION}`;
     const userAgentPrefix = options?.userAgentOptions?.userAgentPrefix ? `${options.userAgentOptions.userAgentPrefix} ${packageDetails}` : `${packageDetails}`;
-    const baseUri = getIdentityClientAuthorityHost(options);
+    const baseUri = getAuthorityHost(options);
     if (!baseUri.startsWith("https:")) {
       throw new Error("The authorityHost address must use the 'https' protocol.");
     }
@@ -42738,7 +43045,7 @@ var IdentityClient = class extends ServiceClient {
     const response = await this.sendRequest(request);
     this.logIdentifiers(response);
     return {
-      body: response.bodyAsText ? JSON.parse(response.bodyAsText) : void 0,
+      body: this.parseResponseBody(response),
       headers: response.headers.toJSON(),
       status: response.status
     };
@@ -42756,7 +43063,7 @@ var IdentityClient = class extends ServiceClient {
     const response = await this.sendRequest(request);
     this.logIdentifiers(response);
     return {
-      body: response.bodyAsText ? JSON.parse(response.bodyAsText) : void 0,
+      body: this.parseResponseBody(response),
       headers: response.headers.toJSON(),
       status: response.status
     };
@@ -42792,11 +43099,46 @@ var IdentityClient = class extends ServiceClient {
         return;
       }
       const base64Metadata = accessToken.split(".")[1];
-      const { appid, upn, tid, oid } = JSON.parse(Buffer.from(base64Metadata, "base64").toString("utf8"));
+      const { appid, upn, tid, oid } = JSON.parse(uint8ArrayToString2(stringToUint8Array2(base64Metadata, "base64url"), "utf-8"));
       logger.info(`[Authenticated account] Client ID: ${appid}. Tenant ID: ${tid}. User Principal Name: ${upn || unavailableUpn}. Object ID (user): ${oid}`);
     } catch (e) {
       logger.warning("allowLoggingAccountIdentifiers was set, but we couldn't log the account information. Error:", e.message);
     }
+  }
+  /**
+   * Parses the response body if possible. Add error properties if parsing fails.
+   * This follows MSAL INetworkModule behavior so the response is in expected format.
+   */
+  parseResponseBody(response) {
+    let parsedBody;
+    try {
+      parsedBody = JSON.parse(response.bodyAsText || "");
+    } catch (error2) {
+      logger.info(`IdentityClient: Could not parse response body: ${error2}`);
+      let errorType;
+      let errorDescriptionHelper;
+      if (response.status >= HttpStatus.CLIENT_ERROR_RANGE_START && response.status <= HttpStatus.CLIENT_ERROR_RANGE_END) {
+        errorType = "client_error";
+        errorDescriptionHelper = "A client";
+      } else if (response.status >= HttpStatus.SERVER_ERROR_RANGE_START && response.status <= HttpStatus.SERVER_ERROR_RANGE_END) {
+        errorType = "server_error";
+        errorDescriptionHelper = "A server";
+      } else {
+        errorType = "unknown_error";
+        errorDescriptionHelper = "An unknown";
+      }
+      const errorDescriptionLines = [
+        `${errorDescriptionHelper} error occured.`,
+        `Http status code: ${response.status}`,
+        `Http status message: ${response.bodyAsText || "Unknown"}`,
+        `Headers: ${JSON.stringify(response.headers)}`
+      ];
+      parsedBody = {
+        error: errorType,
+        error_description: errorDescriptionLines.join("\n")
+      };
+    }
+    return parsedBody;
   }
 };
 
@@ -42926,7 +43268,7 @@ function generateMsalConfiguration(clientId, tenantId, msalClientOptions = {}) {
   const resolvedTenant = resolveTenantId(msalClientOptions.logger ?? msalLogger, tenantId, clientId);
   const authority = getAuthority(resolvedTenant, getAuthorityHost(msalClientOptions));
   const httpClient = new IdentityClient({
-    ...msalClientOptions.tokenCredentialOptions,
+    ...msalClientOptions,
     authorityHost: authority,
     loggingOptions: msalClientOptions.loggingOptions
   });
@@ -43325,6 +43667,39 @@ function createMsalClient(clientId, tenantId, createMsalClientOptions = {}) {
   };
 }
 
+// node_modules/@azure/identity/dist/esm/util/certificatesUtils.js
+import { X509Certificate } from "crypto";
+function extractPemCertificateKeys(pemContent) {
+  const certificatePattern = /(-+BEGIN CERTIFICATE-+)(\n\r?|\r\n?)([A-Za-z0-9+/\n\r]+=*)(\n\r?|\r\n?)(-+END CERTIFICATE-+)/g;
+  const publicKeys = [];
+  let match;
+  do {
+    match = certificatePattern.exec(pemContent);
+    if (match) {
+      publicKeys.push(match[3]);
+    }
+  } while (match);
+  if (publicKeys.length === 0) {
+    throw new Error("The file at the specified path does not contain a PEM-encoded certificate.");
+  }
+  return publicKeys;
+}
+function canParseAsX509Certificate(pemCert) {
+  try {
+    const pemContents = extractPemCertificateKeys(pemCert);
+    for (let i = 0; i < pemContents.length; i++) {
+      const pemContent = pemContents[i];
+      const fullPemCertificate = `-----BEGIN CERTIFICATE-----
+${pemContent}
+-----END CERTIFICATE-----`;
+      new X509Certificate(fullPemCertificate);
+    }
+    return true;
+  } catch (extractError) {
+    return false;
+  }
+}
+
 // node_modules/@azure/identity/dist/esm/credentials/clientCertificateCredential.js
 var credentialName = "ClientCertificateCredential";
 var logger7 = credentialLogger(credentialName);
@@ -43366,8 +43741,7 @@ var ClientSecretCredential = class {
     this.additionallyAllowedTenantIds = resolveAdditionallyAllowedTenantIds(options?.additionallyAllowedTenants);
     this.msalClient = createMsalClient(clientId, tenantId, {
       ...options,
-      logger: logger8,
-      tokenCredentialOptions: options
+      logger: logger8
     });
   }
   /**
@@ -43517,9 +43891,8 @@ var ClientAssertionCredential = class {
     this.options = options;
     this.getAssertion = getAssertion;
     this.msalClient = createMsalClient(clientId, tenantId, {
-      ...options,
-      logger: logger12,
-      tokenCredentialOptions: this.options
+      ...this.options,
+      logger: logger12
     });
   }
   /**
@@ -43541,6 +43914,7 @@ var ClientAssertionCredential = class {
 
 // node_modules/@azure/identity/dist/esm/credentials/workloadIdentityCredential.js
 import { readFile } from "node:fs/promises";
+import { readFileSync as readFileSync2 } from "node:fs";
 var credentialName3 = "WorkloadIdentityCredential";
 var SupportedWorkloadEnvironmentVariables = [
   "AZURE_TENANT_ID",
@@ -43548,11 +43922,67 @@ var SupportedWorkloadEnvironmentVariables = [
   "AZURE_FEDERATED_TOKEN_FILE"
 ];
 var logger13 = credentialLogger(credentialName3);
+var ErrorMessages = {
+  FAILED_TO_PARSE_TOKEN_PROXY: (endpoint, error2) => `Failed to parse custom token proxy URL "${endpoint}": ${error2}`,
+  INVALID_HTTPS_SCHEME: (protocol) => `Custom token endpoint must use https scheme, got "${protocol}"`,
+  TOKEN_ENDPOINT_NO_USER_INFO: (url) => `Custom token endpoint URL "${url}" must not contain user info`,
+  TOKEN_ENDPOINT_NO_QUERY: (url) => `Custom token endpoint URL "${url}" must not contain a query`,
+  TOKEN_ENDPOINT_NO_FRAGMENT: (url) => `Custom token endpoint URL "${url}" must not contain a fragment`,
+  CA_FILE_EMPTY: (file) => `CA certificate file is empty: ${file}`,
+  FAILED_TO_READ_CA_FILE: (file, error2) => `Failed to read CA certificate file: ${file}. ${error2}`,
+  INVALID_CA_CERTIFICATES: `Invalid CA certificate data: no valid PEM certificates found`,
+  INVALID_FILE_PATH: (path4) => `Invalid file path provided ${path4}.`,
+  NO_FILE_CONTENT: (path4) => `No content on the file ${path4}.`,
+  NO_CA_SOURCE: `No CA certificate source specified.`,
+  CLIENT_ID_REQUIRED: `clientId is a required parameter. In DefaultAzureCredential and ManagedIdentityCredential, this can be provided as an environment variable - "AZURE_CLIENT_ID".
+        See the troubleshooting guide for more information: https://aka.ms/azsdk/js/identity/workloadidentitycredential/troubleshoot`,
+  TENANT_ID_REQUIRED: `tenantId is a required parameter. In DefaultAzureCredential and ManagedIdentityCredential, this can be provided as an environment variable - "AZURE_TENANT_ID".
+        See the troubleshooting guide for more information: https://aka.ms/azsdk/js/identity/workloadidentitycredential/troubleshoot`,
+  TOKEN_FILE_PATH_REQUIRED: `federatedTokenFilePath is a required parameter. In DefaultAzureCredential and ManagedIdentityCredential, this can be provided as an environment variable - "AZURE_FEDERATED_TOKEN_FILE".
+        See the troubleshooting guide for more information: https://aka.ms/azsdk/js/identity/workloadidentitycredential/troubleshoot`,
+  TOKEN_PROXY_NOT_SET: `AZURE_KUBERNETES_TOKEN_PROXY is not set but other custom endpoint-related environment variables are present`,
+  CA_FILE_AND_DATA_EXCLUSIVE: `AZURE_KUBERNETES_CA_FILE and AZURE_KUBERNETES_CA_DATA are mutually exclusive. Specify only one.`,
+  MISSING_ENV_VARS: `tenantId, clientId, and federatedTokenFilePath are required parameters. 
+      In DefaultAzureCredential and ManagedIdentityCredential, these can be provided as environment variables - 
+      "AZURE_TENANT_ID",
+      "AZURE_CLIENT_ID",
+      "AZURE_FEDERATED_TOKEN_FILE". See the troubleshooting guide for more information: https://aka.ms/azsdk/js/identity/workloadidentitycredential/troubleshoot`
+};
+function parseAndValidateCustomTokenProxy(endpoint) {
+  let tokenProxy;
+  try {
+    tokenProxy = new URL(endpoint);
+  } catch (error2) {
+    throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.FAILED_TO_PARSE_TOKEN_PROXY(endpoint, error2)}`);
+  }
+  if (tokenProxy.protocol !== "https:") {
+    throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.INVALID_HTTPS_SCHEME(tokenProxy.protocol)}`);
+  }
+  if (tokenProxy.username || tokenProxy.password) {
+    throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.TOKEN_ENDPOINT_NO_USER_INFO(tokenProxy.toString())}`);
+  }
+  if (tokenProxy.search) {
+    throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.TOKEN_ENDPOINT_NO_QUERY(tokenProxy.toString())}`);
+  }
+  if (tokenProxy.hash) {
+    throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.TOKEN_ENDPOINT_NO_FRAGMENT(tokenProxy.toString())}`);
+  }
+  if (!tokenProxy.pathname || tokenProxy.pathname === "") {
+    tokenProxy.pathname = "/";
+  }
+  return tokenProxy.toString();
+}
 var WorkloadIdentityCredential = class {
   client;
   azureFederatedTokenFileContent = void 0;
   cacheDate = void 0;
   federatedTokenFilePath;
+  // AKS proxy CA caching - persists across token requests
+  cachedTlsSettings;
+  cachedCaData;
+  caData;
+  caFile;
+  sniName;
   /**
    * WorkloadIdentityCredential supports Microsoft Entra Workload ID on Kubernetes.
    *
@@ -43569,19 +43999,110 @@ var WorkloadIdentityCredential = class {
       checkTenantId(logger13, tenantId);
     }
     if (!clientId) {
-      throw new CredentialUnavailableError(`${credentialName3}: is unavailable. clientId is a required parameter. In DefaultAzureCredential and ManagedIdentityCredential, this can be provided as an environment variable - "AZURE_CLIENT_ID".
-        See the troubleshooting guide for more information: https://aka.ms/azsdk/js/identity/workloadidentitycredential/troubleshoot`);
+      throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.CLIENT_ID_REQUIRED}`);
     }
     if (!tenantId) {
-      throw new CredentialUnavailableError(`${credentialName3}: is unavailable. tenantId is a required parameter. In DefaultAzureCredential and ManagedIdentityCredential, this can be provided as an environment variable - "AZURE_TENANT_ID".
-        See the troubleshooting guide for more information: https://aka.ms/azsdk/js/identity/workloadidentitycredential/troubleshoot`);
+      throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.TENANT_ID_REQUIRED}`);
     }
     if (!this.federatedTokenFilePath) {
-      throw new CredentialUnavailableError(`${credentialName3}: is unavailable. federatedTokenFilePath is a required parameter. In DefaultAzureCredential and ManagedIdentityCredential, this can be provided as an environment variable - "AZURE_FEDERATED_TOKEN_FILE".
-        See the troubleshooting guide for more information: https://aka.ms/azsdk/js/identity/workloadidentitycredential/troubleshoot`);
+      throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.TOKEN_FILE_PATH_REQUIRED}`);
+    }
+    if (workloadIdentityCredentialOptions.enableAzureProxy) {
+      const kubernetesTokenProxy = process.env.AZURE_KUBERNETES_TOKEN_PROXY;
+      const kubernetesSNIName = process.env.AZURE_KUBERNETES_SNI_NAME;
+      const kubernetesCAFile = process.env.AZURE_KUBERNETES_CA_FILE;
+      const kubernetesCAData = process.env.AZURE_KUBERNETES_CA_DATA;
+      if (!kubernetesTokenProxy) {
+        if (kubernetesSNIName || kubernetesCAFile || kubernetesCAData) {
+          throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.TOKEN_PROXY_NOT_SET}`);
+        }
+        logger13.info(`enableAzureProxy is true but AZURE_KUBERNETES_TOKEN_PROXY is not set, using normal authentication flow`);
+      } else {
+        const tokenProxy = parseAndValidateCustomTokenProxy(kubernetesTokenProxy);
+        if (kubernetesCAFile && kubernetesCAData) {
+          throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.CA_FILE_AND_DATA_EXCLUSIVE}`);
+        }
+        this.caData = kubernetesCAData;
+        this.caFile = kubernetesCAFile;
+        this.sniName = kubernetesSNIName;
+        const proxyClient = this.createAksProxyClient(tokenProxy);
+        workloadIdentityCredentialOptions.httpClient = proxyClient;
+        logger13.info(`${credentialName3}: Using proxy client for token requests`);
+      }
     }
     logger13.info(`Invoking ClientAssertionCredential with tenant ID: ${tenantId}, clientId: ${workloadIdentityCredentialOptions.clientId} and federated token path: [REDACTED]`);
-    this.client = new ClientAssertionCredential(tenantId, clientId, this.readFileContents.bind(this), options);
+    this.client = new ClientAssertionCredential(tenantId, clientId, this.readFileContents.bind(this), workloadIdentityCredentialOptions);
+  }
+  /**
+   * Creates a proxy HttpClient that intercepts token requests and redirects them to the Kubernetes endpoint
+   * Caching is handled at the credential level to persist across token requests
+   */
+  createAksProxyClient(tokenEndpoint) {
+    const defaultClient = createDefaultHttpClient2();
+    this.cachedTlsSettings = this.getTlsSettings();
+    return {
+      sendRequest: async (request) => {
+        const requestUrl = new URL(request.url);
+        logger13.info(`${credentialName3}: Redirecting request to Kubernetes endpoint: ${tokenEndpoint}`);
+        const proxyUrl = new URL(tokenEndpoint);
+        const requestPath = requestUrl.pathname.replace(/^\//, "");
+        const combinedPath = proxyUrl.pathname.endsWith("/") ? proxyUrl.pathname + requestPath : proxyUrl.pathname + "/" + requestPath;
+        const newUrl = new URL(proxyUrl.origin);
+        newUrl.pathname = combinedPath;
+        newUrl.search = requestUrl.search;
+        newUrl.hash = requestUrl.hash;
+        request.url = newUrl.toString();
+        request.tlsSettings = this.getTlsSettings();
+        logger13.info(`${credentialName3}: Sending request to ${request.url}`);
+        return defaultClient.sendRequest(request);
+      }
+    };
+  }
+  /**
+   * Gets TLS settings for the request.
+   * Handles a few scenarios with CA data or CA file provided.
+   */
+  getTlsSettings() {
+    if (!this.caData && !this.caFile) {
+      if (!this.cachedTlsSettings) {
+        this.cachedTlsSettings = this.sniName ? { servername: this.sniName } : {};
+      }
+      return this.cachedTlsSettings;
+    }
+    if (!this.caFile) {
+      if (!this.cachedTlsSettings) {
+        if (!canParseAsX509Certificate(this.caData)) {
+          throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.INVALID_CA_CERTIFICATES}`);
+        }
+        this.cachedTlsSettings = this.sniName ? { servername: this.sniName } : {};
+        this.cachedTlsSettings.ca = this.caData;
+      }
+      return this.cachedTlsSettings;
+    }
+    let fileContent;
+    try {
+      fileContent = readFileSync2(this.caFile);
+    } catch (error2) {
+      throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.FAILED_TO_READ_CA_FILE(this.caFile, error2)}`);
+    }
+    if (fileContent.length === 0) {
+      if (!this.cachedTlsSettings) {
+        throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.CA_FILE_EMPTY(this.caFile)}`);
+      }
+      return this.cachedTlsSettings;
+    }
+    if (!this.cachedCaData || !fileContent.equals(this.cachedCaData)) {
+      const caDataString = fileContent.toString("utf8");
+      if (!canParseAsX509Certificate(caDataString)) {
+        throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.INVALID_CA_CERTIFICATES}`);
+      }
+      this.cachedTlsSettings = {
+        ca: caDataString,
+        ...this.sniName && { servername: this.sniName }
+      };
+      this.cachedCaData = fileContent;
+    }
+    return this.cachedTlsSettings;
   }
   /**
    * Authenticates with Microsoft Entra ID and returns an access token if successful.
@@ -43593,11 +44114,7 @@ var WorkloadIdentityCredential = class {
    */
   async getToken(scopes, options) {
     if (!this.client) {
-      const errorMessage = `${credentialName3}: is unavailable. tenantId, clientId, and federatedTokenFilePath are required parameters. 
-      In DefaultAzureCredential and ManagedIdentityCredential, these can be provided as environment variables - 
-      "AZURE_TENANT_ID",
-      "AZURE_CLIENT_ID",
-      "AZURE_FEDERATED_TOKEN_FILE". See the troubleshooting guide for more information: https://aka.ms/azsdk/js/identity/workloadidentitycredential/troubleshoot`;
+      const errorMessage = `${credentialName3}: is unavailable. ${ErrorMessages.MISSING_ENV_VARS}`;
       logger13.info(errorMessage);
       throw new CredentialUnavailableError(errorMessage);
     }
@@ -43609,13 +44126,13 @@ var WorkloadIdentityCredential = class {
       this.azureFederatedTokenFileContent = void 0;
     }
     if (!this.federatedTokenFilePath) {
-      throw new CredentialUnavailableError(`${credentialName3}: is unavailable. Invalid file path provided ${this.federatedTokenFilePath}.`);
+      throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.INVALID_FILE_PATH(this.federatedTokenFilePath)}`);
     }
     if (!this.azureFederatedTokenFileContent) {
       const file = await readFile(this.federatedTokenFilePath, "utf8");
       const value = file.trim();
       if (!value) {
-        throw new CredentialUnavailableError(`${credentialName3}: is unavailable. No content on the file ${this.federatedTokenFilePath}.`);
+        throw new CredentialUnavailableError(`${credentialName3}: is unavailable. ${ErrorMessages.NO_FILE_CONTENT(this.federatedTokenFilePath)}`);
       } else {
         this.azureFederatedTokenFileContent = value;
         this.cacheDate = Date.now();
@@ -44216,23 +44733,23 @@ async function deployLakeDatabase(ctx, database, resource) {
     const name3 = requireString(Name, "Name", database);
     const type = requireString(EntityType, "EntityType", database);
     const lowerType = type.toLowerCase();
-    let path3;
+    let path4;
     if (lowerType === "database") {
-      path3 = `/databases/${encodeURIComponent(name3)}`;
+      path4 = `/databases/${encodeURIComponent(name3)}`;
     } else {
       const owner = requireString(
         asRecord(properties.Namespace)?.DatabaseName,
         "Namespace.DatabaseName",
         database
       );
-      path3 = `/databases/${encodeURIComponent(owner)}/${lowerType}s/${encodeURIComponent(name3)}`;
+      path4 = `/databases/${encodeURIComponent(owner)}/${lowerType}s/${encodeURIComponent(name3)}`;
     }
     if (lowerType === "relationship" && !("RelationshipType" in properties)) {
       properties.RelationshipType = 0;
     }
     const put = await ctx.http.request(
       "PUT",
-      `${ctx.dataPlane}${path3}?api-version=${LAKE_DATABASE_API_VERSION}`,
+      `${ctx.dataPlane}${path4}?api-version=${LAKE_DATABASE_API_VERSION}`,
       ctx.scope,
       { name: name3, type, properties }
     );
@@ -44252,8 +44769,8 @@ function nameOf(item) {
 function fieldsOf(item) {
   return asRecord(item.properties) ?? item;
 }
-async function listItems(ctx, path3) {
-  const base = `${ctx.dataPlane}${path3}?api-version=${LAKE_DATABASE_API_VERSION}`;
+async function listItems(ctx, path4) {
+  const base = `${ctx.dataPlane}${path4}?api-version=${LAKE_DATABASE_API_VERSION}`;
   const items = [];
   const seen = /* @__PURE__ */ new Set();
   let url = base;
@@ -44262,7 +44779,7 @@ async function listItems(ctx, path3) {
     const body = asRecord(res.json());
     if (!Array.isArray(body?.items)) {
       throw new Error(
-        `Listing ${path3} answered without an "items" array; check that the identity can read lake databases and re-run the job.`
+        `Listing ${path4} answered without an "items" array; check that the identity can read lake databases and re-run the job.`
       );
     }
     for (const item of body.items) {
@@ -44277,7 +44794,7 @@ async function listItems(ctx, path3) {
     }
     if (seen.has(token) || page >= MAX_PAGES) {
       throw new Error(
-        `Listing ${path3} keeps returning continuation tokens (page ${page}); re-run the job, and report it if it persists.`
+        `Listing ${path4} keeps returning continuation tokens (page ${page}); re-run the job, and report it if it persists.`
       );
     }
     seen.add(token);
@@ -44786,23 +45303,23 @@ var Scope = class {
     return value;
   }
 };
-function evaluateAt(scope, value, path3) {
+function evaluateAt(scope, value, path4) {
   if (typeof value === "string") {
     try {
       return evaluateString(value, scope);
     } catch (error2) {
       if (error2 instanceof ExpressionError) {
-        throw new Error(`${path3}: ${error2.message}`, { cause: error2 });
+        throw new Error(`${path4}: ${error2.message}`, { cause: error2 });
       }
       throw error2;
     }
   }
   if (Array.isArray(value)) {
-    return value.map((item, index) => evaluateAt(scope, item, `${path3}[${index}]`));
+    return value.map((item, index) => evaluateAt(scope, item, `${path4}[${index}]`));
   }
   if (value !== null && typeof value === "object") {
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, evaluateAt(scope, item, `${path3}.${key}`)])
+      Object.entries(value).map(([key, item]) => [key, evaluateAt(scope, item, `${path4}.${key}`)])
     );
   }
   return value;
@@ -45806,6 +46323,7 @@ safe-buffer/index.js:
 @azure/msal-node/dist/client/BaseClient.mjs:
 @azure/msal-node/dist/client/UsernamePasswordClient.mjs:
 @azure/msal-node/dist/protocol/Authorize.mjs:
+@azure/msal-node/dist/client/SilentRequestCoalescer.mjs:
 @azure/msal-node/dist/client/ClientApplication.mjs:
 @azure/msal-node/dist/network/LoopbackClient.mjs:
 @azure/msal-node/dist/client/DeviceCodeClient.mjs:
@@ -45832,7 +46350,7 @@ safe-buffer/index.js:
 @azure/msal-node/dist/client/ManagedIdentityApplication.mjs:
 @azure/msal-node/dist/cache/distributed/DistributedCachePlugin.mjs:
 @azure/msal-node/dist/index.mjs:
-  (*! @azure/msal-node v6.0.1 2026-09-15 *)
+  (*! @azure/msal-node v7.2.4 2026-12-02 *)
 
 @azure/msal-common/dist/constants/AADServerParamKeys.mjs:
 @azure/msal-common/dist/utils/Constants.mjs:
@@ -45848,6 +46366,7 @@ safe-buffer/index.js:
 @azure/msal-common/dist/cache/utils/AccountEntityUtils.mjs:
 @azure/msal-common/dist/error/AuthErrorCodes.mjs:
 @azure/msal-common/dist/error/ClientConfigurationError.mjs:
+@azure/msal-common/dist/network/ResponseHeaders.mjs:
 @azure/msal-common/dist/error/ClientConfigurationErrorCodes.mjs:
 @azure/msal-common/dist/authority/OpenIdConfigResponse.mjs:
 @azure/msal-common/dist/utils/StringUtils.mjs:
@@ -45882,6 +46401,7 @@ safe-buffer/index.js:
 @azure/msal-common/dist/error/JoseHeaderErrorCodes.mjs:
 @azure/msal-common/dist/crypto/JoseHeader.mjs:
 @azure/msal-common/dist/crypto/PopTokenGenerator.mjs:
+@azure/msal-common/dist/crypto/DpopNonceUtils.mjs:
 @azure/msal-common/dist/crypto/DpopProofGenerator.mjs:
 @azure/msal-common/dist/error/InteractionRequiredAuthErrorCodes.mjs:
 @azure/msal-common/dist/error/InteractionRequiredAuthError.mjs:
@@ -45901,6 +46421,6 @@ safe-buffer/index.js:
 @azure/msal-common/dist/client/SilentFlowClient.mjs:
 @azure/msal-common/dist/request/BaseAuthRequest.mjs:
 @azure/msal-common/dist/index-node.mjs:
-  (*! @azure/msal-common v16.14.1 2026-09-15 *)
+  (*! @azure/msal-common v16.18.0 2026-12-02 *)
 */
 //# sourceMappingURL=index.js.map
