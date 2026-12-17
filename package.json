@@ -30,14 +30,14 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/http-client": "^4.0.1",
-    "@azure/identity": "^4.13.3"
+    "@azure/identity": "^4.14.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^24.0.0",
+    "@types/node": "^24.19.5",
     "esbuild": "0.28.2",
     "eslint": "^10.17.0",
-    "prettier": "^3.9.9",
+    "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",
     "yaml": "^2.9.1"
